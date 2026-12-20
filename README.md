@@ -15,6 +15,19 @@ npm ci
 npm run dev          # http://localhost:5173
 ```
 
+## Run it against a real backend
+
+Needs Docker, [mise](https://mise.jdx.dev) and [just](https://just.systems). Versions: backend releases `vX.Y.Z`, from `0.3.4-alpha` (the first with `just stack release`).
+
+```sh
+npm run stack:backend -- 0.3.4-alpha   # backend images at that version, gateway on http://localhost
+npm run dev                            # proxies the API to http://localhost
+npm run stack:backend:down             # stop it
+```
+
+- The backend is checked out into `.backend/` (ignored). Its `.env` is made once and kept, so switching versions keeps the databases.
+- Flags after the version go to `just stack release`: `--no-agent`, `--no-simulators`, `--dry-run`.
+
 ## Check it
 
 | Command | Does |
