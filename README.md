@@ -1,73 +1,35 @@
-# client
+# Ambitwin frontend
 
-This template should help get you started developing with Vue 3 in Vite.
+Web app of Ambitwin: the 3D digital twin of a building, live occupancy and dashboards. Vue 3 and Vite.
 
-## Recommended IDE Setup
+The backend, its API and the docs live in [ambitwin-backend](https://github.com/kubeet-labs/ambitwin-backend).
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+Source-available, not open source: see [LICENSE](LICENSE) and [CONTRIBUTING](.github/CONTRIBUTING.md).
 
-## Recommended Browser Setup
+## Run it
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd) 
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+Node version: `.node-version`.
 
 ```sh
-npm install
+npm ci
+npm run dev          # http://localhost:5173
 ```
 
-### Compile and Hot-Reload for Development
+## Check it
+
+| Command | Does |
+|---|---|
+| `npm run lint` | ESLint |
+| `npm run type-check` | `vue-tsc` |
+| `npm run test:unit` | Vitest, pure logic in `src/utils/**` |
+| `npm run test:e2e` | Playwright, backend stubbed (`npx playwright install chromium` once) |
+
+## Contracts
+
+`contracts/` holds the backend's public fixtures at one `schemas-v*` release (`contracts/VERSION`). Unit tests check the app reads them.
 
 ```sh
-npm run dev
+npm run contracts:sync -- 0.2.0   # copy schemas-v0.2.0 from the backend
 ```
 
-### Type-Check, Compile and Minify for Production
-
-```sh
-npm run build
-```
-
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
-npm run test:unit
-```
-
-### Run End-to-End Tests with [Playwright](https://playwright.dev)
-
-```sh
-# Install browsers for the first run
-npx playwright install
-
-# When testing on CI, must build the project first
-npm run build
-
-# Runs the end-to-end tests
-npm run test:e2e
-# Runs the tests only on Chromium
-npm run test:e2e -- --project=chromium
-# Runs the tests of a specific file
-npm run test:e2e -- tests/example.spec.ts
-# Runs the tests in debug mode
-npm run test:e2e -- --debug
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
-```
+A sync that changes a fixture shows up as a diff: fix the code until the tests pass, in the same PR.
