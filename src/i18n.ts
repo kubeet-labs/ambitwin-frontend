@@ -112,7 +112,6 @@ const messages = {
         biography:
           'Ambitwin provides real-time occupancy tracking and flow analysis for educational\n' +
           '          institutions. Make data-driven decisions without the clutter.',
-        documentation: 'View Documentation',
       },
       features: {
         why: 'Why Ambitwin?',
@@ -658,7 +657,6 @@ const messages = {
         biography:
           "Ambitwin fornisce tracciamento dell'occupazione in tempo reale e analisi dei flussi per istituti\n" +
           '          educativi. Prendi decisioni basate sui dati senza confusione.',
-        documentation: 'Vedi Documentazione',
       },
       features: {
         why: 'Perché Ambitwin?',
