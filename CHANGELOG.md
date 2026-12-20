@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/kubeet-labs/ambitwin-frontend/compare/v0.4.0...v0.5.0) (2026-12-20)
+
+
+### Features
+
+* run a released backend with npm run stack:backend ([#4](https://github.com/kubeet-labs/ambitwin-frontend/issues/4)) ([e097ca1](https://github.com/kubeet-labs/ambitwin-frontend/commit/e097ca1de0679d12e6714d0d4dc72aaa9ec25319))
+
 ## [0.4.0](https://github.com/kubeet-labs/ambitwin-backend/compare/frontend-v0.3.0...frontend-v0.4.0) (2026-12-20)
 
 
