@@ -1,0 +1,57 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "timezone": "Europe/Rome",
+  "prConcurrentLimit": 0,
+  "prHourlyLimit": 0,
+  "packageRules": [
+    {
+      "description": "Every major bump lands in its own PR so breaking changes are reviewed one at a time.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "addLabels": [
+        "dependencies",
+        "major"
+      ]
+    },
+    {
+      "description": "One PR for every non-major app update: npm, the Node version and the Docker base images.",
+      "matchManagers": [
+        "npm",
+        "nodenv",
+        "dockerfile",
+        "docker-compose"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "groupName": "dependencies",
+      "addLabels": [
+        "dependencies"
+      ]
+    },
+    {
+      "description": "GitHub Actions apart: a workflow change is reviewed differently from an app change.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "groupName": "ci",
+      "addLabels": [
+        "dependencies",
+        "ci"
+      ]
+    }
+  ]
+}
