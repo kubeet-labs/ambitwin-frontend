@@ -39,11 +39,6 @@ const router = createRouter({
       name: 'auth-callback',
       component: () => import('@/views/authentication/AuthCallbackView.vue'),
     },
-    {
-      path: ROUTES.webGpuSmoke,
-      name: 'webgpu-smoke',
-      component: () => import('@/views/digital-twin/WebGpuSmokeView.vue'),
-    },
     { path: '/:pathMatch(.*)*', redirect: ROUTES.home },
   ],
 })

@@ -4,7 +4,7 @@ Web app of Ambitwin: the 3D digital twin of a building, live occupancy and dashb
 
 The backend and its API live in [ambitwin-backend](https://github.com/kubeet-labs/ambitwin-backend).
 
-Source-available, not open source: see [LICENSE](LICENSE) and [CONTRIBUTING](.github/CONTRIBUTING.md).
+Source-available, not open source: see [LICENSE](LICENSE).
 
 ## Run it
 

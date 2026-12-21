@@ -15,6 +15,6 @@ test-results/
 playwright-report/
 __screenshots__/
 
-# Editors: .vscode/extensions.json is shared on purpose
-.vscode/*
-!.vscode/extensions.json
+# Editors
+.vscode/
+.zed/
