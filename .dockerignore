@@ -1,4 +1,4 @@
-# Build context for `context: .` builds (docker-compose.yml, ci-docker).
+# Build context of the image (`context: .` in ci.yml and release.yml).
 # The image runs `npm ci` itself, so nothing installed on the host belongs here -
 # a host node_modules is 437MB of the wrong platform's binaries.
 node_modules
@@ -13,7 +13,6 @@ __screenshots__
 
 # Recipes and docs, never read by `npm run build`.
 Dockerfile
-docker-compose*.yml
 .dockerignore
 README.md
 _webgpu-*

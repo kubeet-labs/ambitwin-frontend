@@ -24,11 +24,11 @@ contributors — and so that contributing does not make anyone a co-owner.
 How to set up the repository, branch, run the checks, and what we expect of a
 change is documented in the Developer Guide:
 
-- [Toolchain Overview](https://kubeet-labs.github.io/ambitwin-backend/dev/Developer-Guide/toolchain-overview/) (rules for every change, branch to merge)
-- [Architecture Overview](https://kubeet-labs.github.io/ambitwin-backend/dev/Developer-Guide/overview/) (rules of the structure)
-- [Commits & Release Please](https://kubeet-labs.github.io/ambitwin-backend/dev/Developer-Guide/release-please/)
+- [Toolchain Overview](https://tech-docs-ambitwin.kubeet.dev/toolchain-overview/) (rules for every change, branch to merge)
+- [Architecture Overview](https://tech-docs-ambitwin.kubeet.dev/overview/) (rules of the structure)
+- [Commits & Release Please](https://tech-docs-ambitwin.kubeet.dev/release-please/)
 
-(Source: `documentation/docs/toolchain/` and `documentation/docs/architecture/`.)
+(Private: members of `kubeet-labs` only. Source: `kubeet-labs/ambitwin-docs`.)
 
 ---
 

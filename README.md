@@ -2,7 +2,7 @@
 
 Web app of Ambitwin: the 3D digital twin of a building, live occupancy and dashboards. Vue 3 and Vite.
 
-The backend, its API and the docs live in [ambitwin-backend](https://github.com/kubeet-labs/ambitwin-backend).
+The backend and its API live in [ambitwin-backend](https://github.com/kubeet-labs/ambitwin-backend).
 
 Source-available, not open source: see [LICENSE](LICENSE) and [CONTRIBUTING](.github/CONTRIBUTING.md).
 
