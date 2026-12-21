@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/kubeet-labs/ambitwin-frontend/compare/v0.5.0...v0.5.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* drop the link to the private developer docs ([#9](https://github.com/kubeet-labs/ambitwin-frontend/issues/9)) ([2ea9851](https://github.com/kubeet-labs/ambitwin-frontend/commit/2ea9851847896d86ff9039d2b308447ec1dc235c))
+
 ## [0.5.0](https://github.com/kubeet-labs/ambitwin-frontend/compare/v0.4.0...v0.5.0) (2026-12-20)
 
 
