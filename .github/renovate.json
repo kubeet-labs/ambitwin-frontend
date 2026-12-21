@@ -21,12 +21,11 @@
       ]
     },
     {
-      "description": "One PR for every non-major app update: npm, the Node version and the Docker base images.",
+      "description": "One PR for every non-major app update: npm, the Node version and the Docker base image.",
       "matchManagers": [
         "npm",
         "nodenv",
-        "dockerfile",
-        "docker-compose"
+        "dockerfile"
       ],
       "matchUpdateTypes": [
         "minor",
