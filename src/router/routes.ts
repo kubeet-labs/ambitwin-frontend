@@ -6,5 +6,4 @@ export const ROUTES = {
   domains: '/domains',
   administration: '/admin-panel',
   authCallback: '/auth/callback',
-  webGpuSmoke: '/_webgpu-smoke',
 } as const

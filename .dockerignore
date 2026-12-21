@@ -15,10 +15,10 @@ __screenshots__
 Dockerfile
 .dockerignore
 README.md
-_webgpu-*
 
 # Local-only
 .vscode
+.zed
 *.local
 .env
 .env.*
