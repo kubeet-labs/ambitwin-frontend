@@ -15,6 +15,7 @@ __screenshots__
 Dockerfile
 .dockerignore
 README.md
+AGENTS.md
 
 # Local-only
 .vscode
