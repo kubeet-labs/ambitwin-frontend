@@ -1,7 +1,5 @@
 # AGENTS.md
 
-Read `../AGENTS.md` too, when it exists: the rules shared by backend, frontend and docs.
-
 Vue 3 / Vite SPA. Commands, contracts and release: `README.md`. Architecture: `../docs/docs/architecture/frontend-architecture.qd` (private repo `kubeet-labs/ambitwin-docs`). Read its matching section before changing the 3D scene, the sensor editor or the design system: it holds measured performance traps the code does not show.
 
 - **Layout:** every layer in `src/` splits by feature. Code two features share with no clear owner goes in `commons/`.
