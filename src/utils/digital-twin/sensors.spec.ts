@@ -33,6 +33,7 @@ const sensor = (sensorId: string, sensorType: string, roomId: string | null = nu
   buildingId: 'b1',
   name: `Sensor ${sensorId}`,
   sensorType,
+  area: null,
   roomId,
   actions: [],
 })

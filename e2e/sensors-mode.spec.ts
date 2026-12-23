@@ -21,6 +21,7 @@ test('sensors mode draws pins and badges without breaking the scene', async ({ p
     sensorId: `s-${i}`,
     name: `S${i}`,
     sensorType: 'router',
+    area: `Area ${i}`,
     roomId: r.id,
     actions: [],
   }))

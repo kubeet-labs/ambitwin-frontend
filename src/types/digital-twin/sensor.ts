@@ -6,6 +6,8 @@ export interface Sensor {
   buildingId: string
   name: string
   sensorType: string
+  /** What a router covers, unique in its building; `null` for any other device. */
+  area: string | null
   /** `null` for a sensor outside every room. */
   roomId: string | null
   actions: string[]

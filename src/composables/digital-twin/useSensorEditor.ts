@@ -34,12 +34,13 @@ function createSensorEditor(building: Ref<Building | null>, visibleRooms: Ref<Ro
     hiddenTypes.value = hidden
   }
   /**
-   * A sensor waiting for the user to click where it sits: a new one (name and type only), or an
+   * A sensor waiting for the user to click where it sits: a new one (not placed yet), or an
    * existing one being moved (`moving` holds its row).
    */
   const pendingPlacement = ref<{
     name: string
     sensorType: string
+    area?: string
     moving?: SensorRow
   } | null>(null)
 
@@ -72,7 +73,7 @@ function createSensorEditor(building: Ref<Building | null>, visibleRooms: Ref<Ro
     })
   }
 
-  const startPlacing = (sensor: { name: string; sensorType: string }) => {
+  const startPlacing = (sensor: { name: string; sensorType: string; area?: string }) => {
     pendingPlacement.value = sensor
     revealType(sensor.sensorType)
     isAddPanelOpen.value = false
@@ -107,6 +108,7 @@ function createSensorEditor(building: Ref<Building | null>, visibleRooms: Ref<Ro
         ref: draftRef(),
         name: pending.name,
         sensorType: pending.sensorType,
+        area: pending.area,
         ...candidate.value,
       })
     }

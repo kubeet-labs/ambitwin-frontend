@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSensorEditor } from '@/composables/digital-twin/useSensorEditor.ts'
 import { useDeviceKinds } from '@/composables/digital-twin/useDeviceKinds.ts'
-import { sensorIcon } from '@/utils/digital-twin/sensors.ts'
+import { ROUTER_TYPE, sensorIcon } from '@/utils/digital-twin/sensors.ts'
+import { isAreaTaken } from '@/utils/digital-twin/sensorDraft.ts'
 import type { SensorRow } from '@/utils/digital-twin/sensorDraft.ts'
 import BaseIcon from '@/components/commons/base/BaseIcon.vue'
 import IconButton from '@/components/commons/base/IconButton.vue'
+import TextInput from '@/components/commons/forms/TextInput.vue'
 
 const props = defineProps<{ row: SensorRow }>()
 
 const { t } = useI18n()
-const { isEditing, rename, remove } = useSensorEditor()
+const { rows, isEditing, rename, setArea, remove } = useSensorEditor()
 const { labelOf } = useDeviceKinds()
 
 const renaming = ref(false)
@@ -29,6 +31,21 @@ const commitRename = () => {
   const name = newName.value.trim()
   if (name && name !== props.row.name) rename(props.row.target, name)
   renaming.value = false
+}
+
+const newArea = ref('')
+watch(
+  () => props.row.area,
+  (area) => (newArea.value = area ?? ''),
+  { immediate: true },
+)
+const areaTaken = computed(() => isAreaTaken(rows.value, newArea.value, props.row.key))
+
+/** A blank or taken area goes back to what it was. */
+const commitArea = () => {
+  const area = newArea.value.trim()
+  if (area && !areaTaken.value && area !== props.row.area) setArea(props.row.target, area)
+  newArea.value = props.row.area ?? ''
 }
 </script>
 
@@ -53,7 +70,7 @@ const commitRename = () => {
       <span v-else class="min-w-0 flex-1">
         <span class="block truncate text-sm">{{ row.name }}</span>
         <span class="block truncate text-[0.7rem] text-on-surface-variant">
-          {{ labelOf(row.sensorType) }}
+          {{ labelOf(row.sensorType) }}<template v-if="row.area"> · {{ row.area }}</template>
         </span>
       </span>
 
@@ -80,6 +97,18 @@ const commitRename = () => {
         />
       </template>
     </div>
+
+    <template v-if="isEditing && row.sensorType === ROUTER_TYPE">
+      <TextInput
+        v-model="newArea"
+        size="sm"
+        :invalid="areaTaken"
+        :aria-label="t('model.sensors.areaLabel')"
+        :placeholder="t('model.sensors.areaPlaceholder')"
+        @change="commitArea"
+      />
+      <p v-if="areaTaken" class="text-sm text-error">{{ t('model.sensors.areaTaken') }}</p>
+    </template>
 
     <slot v-if="isEditing" />
   </li>

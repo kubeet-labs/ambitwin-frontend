@@ -12,6 +12,7 @@ import {
   emptyDraft,
   mergePlacementBatches,
   moveSensor,
+  relabelArea,
   removeSensor,
   renameSensor,
   toPlacementBatch,
@@ -58,6 +59,9 @@ export function useSensorDraft(buildingId: Ref<string | undefined>) {
   }
   const rename = (target: Target, name: string) => {
     draft.value = renameSensor(draft.value, target, name)
+  }
+  const setArea = (target: Target, area: string) => {
+    draft.value = relabelArea(draft.value, target, area)
   }
   const move = (target: Target, to: { roomId: string | null; position: Coordinates | null }) => {
     draft.value = moveSensor(draft.value, target, to)
@@ -116,6 +120,7 @@ export function useSensorDraft(buildingId: Ref<string | undefined>) {
     rejections,
     add,
     rename,
+    setArea,
     move,
     remove,
     discard,

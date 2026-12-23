@@ -12,7 +12,7 @@ const ICONS: Record<string, string> = {
 }
 const GENERIC_ICON = 'cpu'
 
-/** The sensor type the position estimator needs a position for. */
+/** The device kind that covers an area. */
 export const ROUTER_TYPE = 'router'
 
 /** How far below its room's ceiling a router given only a room is mounted, in metres. */

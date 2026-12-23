@@ -73,6 +73,7 @@ async function stubBackend(page: Page): Promise<Saved> {
         sensorId: `srv-${index}`,
         name: item.name,
         sensorType: item.sensorType,
+        area: item.area ?? null,
         roomId: item.roomId ?? null,
         actions: [],
       })),
@@ -96,11 +97,12 @@ const roomCard = (page: Page) => page.getByRole('button', { name: /Room 101/ }).
 /** The room flow stays inside the sidebar's Sensors section, where that room's list lives. */
 const roomSensors = (page: Page) => page.getByRole('region', { name: 'Sensors' })
 
-async function addToRoom(page: Page, name: string, kind = 'Thermostat') {
+async function addToRoom(page: Page, name: string, kind = 'Thermostat', area?: string) {
   const section = roomSensors(page)
   await section.getByRole('button', { name: 'Add sensor to this room' }).click()
   await section.getByLabel('Sensor name').fill(name)
   await section.getByRole('button', { name: kind }).click()
+  if (area) await section.getByLabel('Area covered').fill(area)
   await section.getByRole('button', { name: 'Add', exact: true }).click()
 }
 
@@ -146,6 +148,8 @@ test('sends one telemetry batch and one twin batch for a point sensor', async ({
   await page.getByLabel('Sensor name').fill('Yard router')
   await page.getByRole('button', { name: 'Router' }).click()
   await page.getByRole('radio', { name: 'At a point' }).click()
+  await expect(page.getByRole('button', { name: 'Place' })).toBeDisabled()
+  await page.getByLabel('Area covered').fill('Yard')
   await page.getByRole('button', { name: 'Place' }).click()
 
   // Click the scene: the ground plane is the only thing under the cursor out here.
@@ -158,7 +162,11 @@ test('sends one telemetry batch and one twin batch for a point sensor', async ({
   await expect(page.getByText('No unsaved changes')).toBeVisible()
 
   expect(saved.sensors).toHaveLength(1)
-  expect(saved.sensors[0]).toMatchObject({ name: 'Yard router', sensorType: 'router' })
+  expect(saved.sensors[0]).toMatchObject({
+    name: 'Yard router',
+    sensorType: 'router',
+    area: 'Yard',
+  })
   expect(saved.placements).toHaveLength(1)
   expect(saved.placements[0]).toMatchObject({ sensorId: 'srv-0' })
 })
@@ -191,7 +199,7 @@ test('mounts a router added to a room on that room ceiling', async ({ page }) =>
   await dismissAlertsPrompt(page)
   await editSensors(page).click()
   await roomCard(page).click()
-  await addToRoom(page, 'Lab router', 'Router')
+  await addToRoom(page, 'Lab router', 'Router', 'Lab')
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByText('No unsaved changes')).toBeVisible()
 
@@ -205,6 +213,7 @@ test('drafts a ceiling position for a saved router that has only a room', async 
     sensorId: 'old-router',
     name: 'Old router',
     sensorType: 'router',
+    area: 'Hall',
     roomId: ROOM,
     actions: [],
   })
@@ -217,4 +226,40 @@ test('drafts a ceiling position for a saved router that has only a room', async 
   await expect(page.getByText('No unsaved changes')).toBeVisible()
 
   expect(saved.placements).toEqual([{ sensorId: 'old-router', position: ROOM_CEILING_MOUNT }])
+})
+
+test('relabels the area of a saved router and refuses one already covered', async ({ page }) => {
+  const saved = await stubBackend(page)
+  const router = (sensorId: string, area: string) => ({
+    buildingId: BUILDING,
+    sensorId,
+    name: `Router ${area}`,
+    sensorType: 'router',
+    area,
+    roomId: ROOM,
+    actions: [],
+  })
+  saved.sensors.push(router('a', 'Hall'), router('b', 'Lab'))
+  saved.placements.push(
+    { sensorId: 'a', position: ROOM_CEILING_MOUNT },
+    { sensorId: 'b', position: ROOM_CEILING_MOUNT },
+  )
+  await page.goto('/model')
+
+  await dismissAlertsPrompt(page)
+  await editSensors(page).click()
+  await roomCard(page).click()
+  const area = roomSensors(page).getByLabel('Area covered').first()
+  await area.fill('Lab')
+  await expect(page.getByText('Another router already covers this area')).toBeVisible()
+  await area.blur()
+  await expect(area).toHaveValue('Hall')
+  await expect(page.getByText('No unsaved changes')).toBeVisible()
+
+  await area.fill('Entrance')
+  await area.blur()
+  await expect(page.getByText('1 unsaved change')).toBeVisible()
+  const request = page.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/sensors/'))
+  await page.getByRole('button', { name: 'Save' }).click()
+  expect((await request).postDataJSON().update).toEqual([{ sensorId: 'a', area: 'Entrance' }])
 })
