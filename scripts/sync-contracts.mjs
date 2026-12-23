@@ -5,7 +5,6 @@ const fixtureNames = [
   'building.json',
   'chat-conversation.json',
   'connected-devices.json',
-  'devices.json',
   'metric-contract.json',
   'notification-preferences.json',
   'notification.json',
