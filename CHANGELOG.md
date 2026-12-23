@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0](https://github.com/kubeet-labs/ambitwin-frontend/compare/v0.5.1...v0.6.0) (2026-12-23)
+
+
+### Features
+
+* ask for the area a router covers ([#16](https://github.com/kubeet-labs/ambitwin-frontend/issues/16)) ([5b7bb36](https://github.com/kubeet-labs/ambitwin-frontend/commit/5b7bb36a0902a47e6561df7b1299349f7895b89f))
+* remove the devices mode from the 3D view ([#15](https://github.com/kubeet-labs/ambitwin-frontend/issues/15)) ([96d5fc6](https://github.com/kubeet-labs/ambitwin-frontend/commit/96d5fc6f0dfa7435dad2b172a5cb46d9aa7e532b))
+
 ## [0.5.1](https://github.com/kubeet-labs/ambitwin-frontend/compare/v0.5.0...v0.5.1) (2026-12-21)
 
 
