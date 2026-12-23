@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   addSensor,
   ceilingMountsFor,
+  isAreaTaken,
   isUnplaced,
   mergePlacementBatches,
   previewSensors,
@@ -12,6 +13,7 @@ import {
   draftRef,
   emptyDraft,
   moveSensor,
+  relabelArea,
   removeSensor,
   renameSensor,
   toPlacementBatch,
@@ -27,6 +29,7 @@ const saved = (sensorId: string, roomId: string | null = 'r1'): Sensor => ({
   buildingId: 'b1',
   name: `Sensor ${sensorId}`,
   sensorType: 'temperature',
+  area: null,
   roomId,
   actions: [],
 })
@@ -353,5 +356,43 @@ describe('ceilingMountsFor', () => {
       emptyDraft(),
     )
     expect(ceilingMountsFor(rows, rooms)).toEqual([])
+  })
+})
+
+describe('the area a router covers', () => {
+  const router = (sensorId: string, area: string): PlacedSensor => ({
+    ...saved(sensorId),
+    sensorType: 'router',
+    area,
+    position: null,
+  })
+  const withNewRouter = (area: string) =>
+    addSensor(emptyDraft(), {
+      ref: 'd1',
+      name: 'New router',
+      sensorType: 'router',
+      area,
+      roomId: 'r1',
+      position: null,
+    })
+
+  it('is sent when a router is added, and when a saved one gets a new label', () => {
+    const draft = relabelArea(withNewRouter('Lobby'), router('s1', 'Hall'), 'Yard')
+    const batch = toTelemetryBatch(draft)
+    expect(batch.create[0]).toMatchObject({ ref: 'd1', area: 'Lobby' })
+    expect(batch.update).toEqual([{ sensorId: 's1', area: 'Yard' }])
+  })
+
+  it('can change on a router that is not saved yet', () => {
+    const draft = relabelArea(withNewRouter('Lobby'), { ref: 'd1' }, 'Yard')
+    expect(toTelemetryBatch(draft).create[0]?.area).toBe('Yard')
+  })
+
+  it('is taken by another router, saved or drafted, but never by the row being edited', () => {
+    const rows = previewSensors([router('s1', 'Hall')], withNewRouter('Lobby'))
+    expect(isAreaTaken(rows, ' Hall ')).toBe(true)
+    expect(isAreaTaken(rows, 'Lobby')).toBe(true)
+    expect(isAreaTaken(rows, 'Hall', 's1')).toBe(false)
+    expect(isAreaTaken(rows, 'Yard')).toBe(false)
   })
 })

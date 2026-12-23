@@ -7,6 +7,8 @@ export interface NewSensorDraft {
   ref: string
   name: string
   sensorType: string
+  /** Routers only. */
+  area?: string
   roomId: string | null
   position: Coordinates | null
 }
@@ -14,6 +16,7 @@ export interface NewSensorDraft {
 /** What the user changed about a sensor that is already saved. */
 export interface SensorEdit {
   name?: string
+  area?: string
   roomId?: string | null
   position?: Coordinates | null
 }
@@ -25,7 +28,7 @@ export interface SensorDraft {
 }
 
 export interface TelemetryBatch {
-  create: { ref: string; name: string; sensorType: string; roomId: string | null }[]
+  create: Omit<NewSensorDraft, 'position'>[]
   update: ({ sensorId: string } & SensorEdit)[]
   delete: string[]
 }
@@ -74,6 +77,16 @@ export function renameSensor(
     : editSaved(draft, target.sensorId, { name })
 }
 
+export function relabelArea(
+  draft: SensorDraft,
+  target: Sensor | { ref: string },
+  area: string,
+): SensorDraft {
+  return isNew(target)
+    ? editNew(draft, target.ref, { area })
+    : editSaved(draft, target.sensorId, { area })
+}
+
 export function moveSensor(
   draft: SensorDraft,
   target: Sensor | { ref: string },
@@ -98,10 +111,11 @@ export function changeCount(draft: SensorDraft): number {
 
 export function toTelemetryBatch(draft: SensorDraft): TelemetryBatch {
   return {
-    create: draft.added.map(({ ref, name, sensorType, roomId }) => ({
+    create: draft.added.map(({ ref, name, sensorType, area, roomId }) => ({
       ref,
       name,
       sensorType,
+      area,
       roomId,
     })),
     update: Object.entries(draft.edited).map(([sensorId, edit]) => {
@@ -158,6 +172,7 @@ export interface SensorRow {
   target: Sensor | { ref: string }
   name: string
   sensorType: string
+  area: string | null
   roomId: string | null
   position: Coordinates | null
   state: 'saved' | 'edited' | 'new'
@@ -175,6 +190,7 @@ export function previewSensors(saved: PlacedSensor[], draft: SensorDraft): Senso
         target: sensor,
         name: edit?.name ?? sensor.name,
         sensorType: sensor.sensorType,
+        area: edit?.area ?? sensor.area,
         roomId: edit && 'roomId' in edit ? (edit.roomId ?? null) : sensor.roomId,
         position: edit && 'position' in edit ? (edit.position ?? null) : sensor.position,
         state: edit ? 'edited' : 'saved',
@@ -187,6 +203,7 @@ export function previewSensors(saved: PlacedSensor[], draft: SensorDraft): Senso
       target: { ref: sensor.ref },
       name: sensor.name,
       sensorType: sensor.sensorType,
+      area: sensor.area ?? null,
       roomId: sensor.roomId,
       position: sensor.position,
       state: 'new',
@@ -195,6 +212,10 @@ export function previewSensors(saved: PlacedSensor[], draft: SensorDraft): Senso
 
   return [...kept, ...added]
 }
+
+/** Whether another router of the building already covers `area`; `ownKey` is the row being edited. */
+export const isAreaTaken = (rows: SensorRow[], area: string, ownKey?: string): boolean =>
+  rows.some((row) => row.key !== ownKey && row.area === area.trim())
 
 /** A sensor the scene cannot draw: no room to badge and no point to mark. */
 export const isUnplaced = (row: SensorRow): boolean => row.roomId === null && row.position === null

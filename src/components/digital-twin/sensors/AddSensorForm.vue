@@ -3,8 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSensorEditor } from '@/composables/digital-twin/useSensorEditor.ts'
 import { useDeviceKinds } from '@/composables/digital-twin/useDeviceKinds.ts'
-import { sensorIcon } from '@/utils/digital-twin/sensors.ts'
-import { draftRef } from '@/utils/digital-twin/sensorDraft.ts'
+import { ROUTER_TYPE, sensorIcon } from '@/utils/digital-twin/sensors.ts'
+import { draftRef, isAreaTaken } from '@/utils/digital-twin/sensorDraft.ts'
 import type { Room } from '@/types/digital-twin/building.ts'
 import BaseButton from '@/components/commons/base/BaseButton.vue'
 import BaseIcon from '@/components/commons/base/BaseIcon.vue'
@@ -17,10 +17,11 @@ const props = defineProps<{ roomId?: string; rooms?: Room[] }>()
 const emit = defineEmits<{ done: [] }>()
 
 const { t } = useI18n()
-const { add, startPlacing } = useSensorEditor()
+const { add, rows, startPlacing } = useSensorEditor()
 const { kinds, failed, labelOf } = useDeviceKinds()
 
 const name = ref('')
+const area = ref('')
 const sensorType = ref<string | null>(null)
 const nameInput = ref<InstanceType<typeof TextInput> | null>(null)
 
@@ -46,16 +47,23 @@ const roomOptions = computed(() => [
 ])
 
 const targetRoom = computed(() => props.roomId ?? (where.value === 'room' ? chosenRoom.value : ''))
+const isRouter = computed(() => sensorType.value === ROUTER_TYPE)
+const areaTaken = computed(() => isRouter.value && isAreaTaken(rows.value, area.value))
 const canAdd = computed(
   () =>
     name.value.trim() !== '' &&
     sensorType.value !== null &&
+    (!isRouter.value || (area.value.trim() !== '' && !areaTaken.value)) &&
     (props.roomId !== undefined || where.value === 'point' || chosenRoom.value !== ''),
 )
 
 const submit = () => {
   if (!canAdd.value || !sensorType.value) return
-  const sensor = { name: name.value.trim(), sensorType: sensorType.value }
+  const sensor = {
+    name: name.value.trim(),
+    sensorType: sensorType.value,
+    area: isRouter.value ? area.value.trim() : undefined,
+  }
   if (props.roomId === undefined && where.value === 'point') {
     startPlacing(sensor)
   } else {
@@ -109,6 +117,21 @@ onMounted(() => nameInput.value?.focus())
         </button>
       </div>
     </fieldset>
+
+    <label v-if="isRouter" class="block space-y-1">
+      <span class="text-label-stat font-medium text-on-surface-variant">
+        {{ t('model.sensors.areaLabel') }}
+      </span>
+      <TextInput
+        v-model="area"
+        size="sm"
+        :invalid="areaTaken"
+        :placeholder="t('model.sensors.areaPlaceholder')"
+      />
+      <span v-if="areaTaken" class="block text-sm text-error">
+        {{ t('model.sensors.areaTaken') }}
+      </span>
+    </label>
 
     <fieldset v-if="roomId === undefined" class="space-y-1.5">
       <legend class="text-label-stat font-medium text-on-surface-variant">
