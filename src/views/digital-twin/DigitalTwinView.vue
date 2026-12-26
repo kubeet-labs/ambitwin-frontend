@@ -62,7 +62,6 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', warnOnUnload))
       :rooms="visibleRooms"
       :floor="selectedFloor"
       :selected-room-id="selectedRoomId"
-      :exploded-room-id="explodedRoomId"
       :is-exploded="isExploded"
       @toggle-room="toggleRoom"
       @explode="onExplode"

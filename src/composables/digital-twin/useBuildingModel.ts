@@ -125,19 +125,8 @@ export function useBuildingModel() {
       rooms = rooms.filter((r) => r.position.y === selectedFloor.value)
     }
 
-    if (isExploded.value && explodedRoomId.value) {
-      const target = building.value.rooms.find((r) => r.id === explodedRoomId.value)
-      if (target) {
-        rooms = rooms.filter(
-          (r) =>
-            r.position.y >= target.position.y &&
-            r.position.x >= target.position.x &&
-            r.position.z >= target.position.z &&
-            r.position.y + r.dimensions.height <= target.position.y + target.dimensions.height &&
-            r.position.x + r.dimensions.width <= target.position.x + target.dimensions.width &&
-            r.position.z + r.dimensions.depth <= target.position.z + target.dimensions.depth,
-        )
-      }
+    if (isExploded.value) {
+      rooms = rooms.filter((r) => r.id === explodedRoomId.value)
     }
     return rooms
   })

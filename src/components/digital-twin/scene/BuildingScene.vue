@@ -28,7 +28,6 @@ import ThermalGlow from '@/components/digital-twin/scene/ThermalGlow.vue'
 import AirHaze from '@/components/digital-twin/scene/AirHaze.vue'
 import RoomInstances from '@/components/digital-twin/scene/RoomInstances.vue'
 import SelectedRoom from '@/components/digital-twin/scene/SelectedRoom.vue'
-import RoomOutline from '@/components/digital-twin/scene/RoomOutline.vue'
 import SensorBadges from '@/components/digital-twin/scene/SensorBadges.vue'
 import GroundPlane from '@/components/digital-twin/scene/GroundPlane.vue'
 import PlacementCursor from '@/components/digital-twin/scene/PlacementCursor.vue'
@@ -47,7 +46,6 @@ const props = defineProps<{
   rooms: Room[]
   floor: number | null
   selectedRoomId: string | null
-  explodedRoomId: string | null
   isExploded: boolean
 }>()
 
@@ -147,11 +145,6 @@ const glows = computed(() =>
 const { instancedRooms, hiddenRooms, overlayRoom } = useInstancedRooms(
   drawnRooms,
   toRef(props, 'selectedRoomId'),
-  toRef(props, 'explodedRoomId'),
-)
-
-const explodedRoom = computed(
-  () => drawnRooms.value.find((room) => room.id === props.explodedRoomId) ?? null,
 )
 
 // A new count needs a new InstancedMesh, so the batch remounts per building, floor and size.
@@ -242,7 +235,6 @@ const focus = withFrame(() =>
           :picked="sensorEditor.candidate.value?.position ?? null"
           @pick="sensorEditor.pick"
         />
-        <RoomOutline v-if="explodedRoom" :room="explodedRoom" :color="OUTLINE_COLOR[theme]" />
       </template>
     </TresCanvas>
 
@@ -252,7 +244,7 @@ const focus = withFrame(() =>
       <SceneLegend class="pointer-events-auto" />
       <SceneToolbar
         class="pointer-events-auto"
-        :can-focus="!!selectedRoomId"
+        :can-focus="!!selectedRoomId || isExploded"
         :is-focused="isExploded"
         :is-rotating="isRotating"
         @reset="reset"

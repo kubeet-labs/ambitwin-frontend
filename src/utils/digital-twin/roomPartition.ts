@@ -5,7 +5,7 @@ import type { Room } from '@/types/digital-twin/building.ts'
 export interface RoomPartition {
   /** Every room on screen, in a fixed order: a batch whose size changed would remount. */
   instanced: Room[]
-  /** Rooms the batch collapses to nothing: the selected one (drawn as the overlay) and the exploded one. */
+  /** Rooms the batch collapses to nothing: the selected one, drawn as the overlay. */
   hidden: Set<string>
   overlay: Room | null
 }
@@ -13,24 +13,11 @@ export interface RoomPartition {
 /**
  * Splits rooms into the instanced batch and the (at most one) room drawn on its own. Selection
  * hides a room inside the batch rather than removing it, so clicking around never changes the
- * batch's size. The exploded room is only an outline elsewhere, so it wins over the overlay.
+ * batch's size.
  */
-export function partitionRooms(
-  rooms: Room[],
-  selectedRoomId: string | null,
-  explodedRoomId: string | null,
-): RoomPartition {
-  const hidden = new Set<string>()
-  if (explodedRoomId && rooms.some((room) => room.id === explodedRoomId)) hidden.add(explodedRoomId)
-
-  const selected = rooms.find((room) => room.id === selectedRoomId) ?? null
-  if (selected) hidden.add(selected.id)
-
-  return {
-    instanced: rooms,
-    hidden,
-    overlay: selected && selected.id !== explodedRoomId ? selected : null,
-  }
+export function partitionRooms(rooms: Room[], selectedRoomId: string | null): RoomPartition {
+  const overlay = rooms.find((room) => room.id === selectedRoomId) ?? null
+  return { instanced: rooms, hidden: new Set(overlay ? [overlay.id] : []), overlay }
 }
 
 const IDENTITY_ROTATION = new Quaternion()

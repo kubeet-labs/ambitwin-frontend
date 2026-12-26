@@ -111,12 +111,12 @@ export function useSceneControls(requestFrame: () => void = () => {}) {
     building: Building | null,
     isExplodedState: boolean,
   ) => {
-    if (!roomId || !building) return { exploded: false, roomId: null }
-
     if (isExplodedState) {
       resetView()
       return { exploded: false, roomId: null }
     }
+
+    if (!roomId || !building) return { exploded: false, roomId: null }
 
     const room = building.rooms.find((r) => r.id === roomId)
     if (!room) return { exploded: isExplodedState, roomId: null }

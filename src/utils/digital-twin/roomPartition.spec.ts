@@ -18,30 +18,18 @@ describe('partitionRooms', () => {
   it('keeps every visible room in the batch, in order, whatever is selected', () => {
     // A batch whose size changes with selection remounts the mesh and recompiles its shader.
     for (const selected of [null, 'b']) {
-      expect(ids(partitionRooms(rooms, selected, null).instanced)).toEqual(['a', 'b', 'c'])
+      expect(ids(partitionRooms(rooms, selected).instanced)).toEqual(['a', 'b', 'c'])
     }
   })
 
   it('hides the selected room in the batch and draws it as the overlay', () => {
-    const partition = partitionRooms(rooms, 'b', null)
+    const partition = partitionRooms(rooms, 'b')
     expect([...partition.hidden]).toEqual(['b'])
     expect(partition.overlay?.id).toBe('b')
   })
 
-  it('hides the exploded room with no overlay, even when it is also selected', () => {
-    const partition = partitionRooms(rooms, 'b', 'b')
-    expect([...partition.hidden]).toEqual(['b'])
-    expect(partition.overlay).toBeNull()
-  })
-
-  it('hides both when one room is selected and another exploded', () => {
-    const partition = partitionRooms(rooms, 'a', 'c')
-    expect([...partition.hidden].sort()).toEqual(['a', 'c'])
-    expect(partition.overlay?.id).toBe('a')
-  })
-
   it('hides nothing for a selection that is not on screen', () => {
-    const partition = partitionRooms(rooms, 'elsewhere', null)
+    const partition = partitionRooms(rooms, 'elsewhere')
     expect(partition.hidden.size).toBe(0)
     expect(partition.overlay).toBeNull()
   })
