@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
 
 /* v4 replaces the JS plugin config: declare the custom `fullscreen` variant here. */
 @custom-variant fullscreen (&:fullscreen, :fullscreen &);
