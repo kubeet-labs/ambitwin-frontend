@@ -2,6 +2,9 @@ import { fileURLToPath } from 'node:url'
 import { mergeConfig, defineConfig, configDefaults } from 'vitest/config'
 import viteConfig from './vite.config'
 
+// CI runs in UTC, where code that mixes local and UTC days still passes.
+process.env.TZ = 'America/New_York'
+
 export default defineConfig((env) => {
   const viteConf = typeof viteConfig === 'function' ? viteConfig(env) : viteConfig
 

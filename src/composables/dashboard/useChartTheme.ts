@@ -13,7 +13,7 @@ function buildOptions() {
     maintainAspectRatio: false,
     interaction: { mode: 'index' as const, intersect: false },
     plugins: { legend: { display: false } },
-    elements: { line: { tension: 0.4, borderWidth: 2 }, point: { radius: 0, hitRadius: 10 } },
+    elements: { line: { tension: 0.4, borderWidth: 2 }, point: { radius: 2, hitRadius: 10 } },
     scales: { x: axis, y: { ...axis, beginAtZero: true } },
   }
 }

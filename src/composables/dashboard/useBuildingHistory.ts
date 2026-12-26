@@ -36,10 +36,7 @@ export function getBuildingHistory(
 
       const result = await response.json()
 
-      data.value = (result.data || []).map((d: any) => ({
-        timestamp: d.timestamp,
-        value: d.value ?? 0,
-      }))
+      data.value = result.data || []
     } catch (err: any) {
       error.value = err.message
       console.error(err)
