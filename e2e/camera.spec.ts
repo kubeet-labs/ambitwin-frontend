@@ -13,6 +13,21 @@ const rooms = Array.from({ length: 12 }, (_, i) => ({
   position: { x: (i % 4) * 7, y: 2, z: Math.floor(i / 4) * 8 },
   dimensions: { width: 6, height: 4, depth: 7 },
 }))
+// Smaller than Room 11 and touching it.
+rooms.push({
+  id: 'R-closet',
+  name: 'Closet',
+  capacity: 1,
+  position: { x: 25, y: 2, z: 16 },
+  dimensions: { width: 2, height: 4, depth: 7 },
+})
+rooms.push({
+  id: 'R-attic',
+  name: 'Attic',
+  capacity: 1,
+  position: { x: 0, y: 6, z: 0 },
+  dimensions: { width: 6, height: 4, depth: 7 },
+})
 
 async function stubBackend(page: Page) {
   const json = (route: Route, body: unknown) => route.fulfill({ json: body })
@@ -117,4 +132,32 @@ test('grabbing the scene mid-glide hands the camera back to the user', async ({ 
   await page.mouse.up()
   await settle()
   expect((await canvas.screenshot()).equals(top)).toBe(false)
+})
+
+test('focus keeps only the chosen room, and can be left after deselecting it', async ({ page }) => {
+  await page.goto('/model')
+  const card = page.getByText('Room 11', { exact: true })
+  const closet = page.getByText('Closet', { exact: true })
+  const focus = page.getByRole('button', { name: 'Focus on Room' })
+  await expect(closet).toBeVisible()
+
+  await card.click()
+  await press(page, 'Focus on Room')
+  await expect(closet).toBeHidden()
+  await expect(card).toBeVisible()
+
+  await card.click()
+  await expect(focus).toBeEnabled()
+  await press(page, 'Focus on Room')
+  await expect(closet).toBeVisible()
+})
+
+test('choosing a floor leaves focus, so its rooms are shown', async ({ page }) => {
+  await page.goto('/model')
+  await page.getByText('Room 11', { exact: true }).click()
+  await press(page, 'Focus on Room')
+  await expect(page.getByText('Attic', { exact: true })).toBeHidden()
+
+  await page.getByLabel('Floor selection').selectOption({ label: 'Floor 1 · 6 m' })
+  await expect(page.getByText('Attic', { exact: true })).toBeVisible()
 })

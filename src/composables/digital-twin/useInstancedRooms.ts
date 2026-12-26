@@ -35,13 +35,9 @@ export function applyRoomColors(
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
 }
 
-export function useInstancedRooms(
-  visibleRooms: Ref<Room[]>,
-  selectedRoomId: Ref<string | null>,
-  explodedRoomId: Ref<string | null>,
-) {
+export function useInstancedRooms(visibleRooms: Ref<Room[]>, selectedRoomId: Ref<string | null>) {
   const partition = computed<RoomPartition>(() =>
-    partitionRooms(visibleRooms.value, selectedRoomId.value, explodedRoomId.value),
+    partitionRooms(visibleRooms.value, selectedRoomId.value),
   )
 
   const instancedRooms = computed(() => partition.value.instanced)

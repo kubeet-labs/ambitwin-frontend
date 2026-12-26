@@ -34,7 +34,7 @@ const props = defineProps<{
   rooms: Room[]
   colors: Record<string, string>
   hiddenEdges: Record<string, HiddenEdges>
-  /** Rooms collapsed inside the batch — selected or exploded — instead of removed from it. */
+  /** Rooms collapsed inside the batch — the selected one — instead of removed from it. */
   hidden: Set<string>
 }>()
 
