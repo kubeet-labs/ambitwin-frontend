@@ -256,6 +256,9 @@ const messages = {
     },
     domains: {
       subtitle: 'Browse public domains and the private ones you belong to.',
+      leaveTitle: 'Leave {domain}?',
+      leaveConfirm: 'You lose your role: if you join again you are a Member.',
+      leavePrivateConfirm: 'You lose your role and need a new code to come back.',
       actions: {
         join: 'Join',
         leave: 'Leave',
@@ -276,7 +279,6 @@ const messages = {
       labels: {
         private: 'Private',
         notMember: 'Not a member',
-        memberLabel: 'Member',
       },
       administration: {
         organizationDomains: 'Organization Domains',
@@ -800,6 +802,9 @@ const messages = {
     },
     domains: {
       subtitle: 'Esplora i domini pubblici e quelli privati di cui fai parte.',
+      leaveTitle: 'Uscire da {domain}?',
+      leaveConfirm: 'Perdi il tuo ruolo: se ti iscrivi di nuovo torni Membro.',
+      leavePrivateConfirm: 'Perdi il tuo ruolo e per rientrare ti serve un nuovo codice.',
       actions: {
         join: 'Iscriviti',
         leave: 'Esci',
@@ -821,7 +826,6 @@ const messages = {
       labels: {
         private: 'Privato',
         notMember: 'Non iscritto',
-        memberLabel: 'Membro',
       },
       administration: {
         organizationDomains: 'Domini Organizzazione',
