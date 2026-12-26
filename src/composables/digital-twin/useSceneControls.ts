@@ -121,19 +121,9 @@ export function useSceneControls(requestFrame: () => void = () => {}) {
     const room = building.rooms.find((r) => r.id === roomId)
     if (!room) return { exploded: isExplodedState, roomId: null }
 
-    const roomCenter = new Vector3(
-      room.position.x,
-      room.position.y + room.dimensions.height / 2,
-      room.position.z,
-    )
-
     // Aim at the room as well as moving to it, or it is not in the middle of the view.
-    const offset = new Vector3(10, 10, 15)
-    const position = roomCenter.clone().add(offset)
-    glide({
-      position: { x: position.x, y: position.y, z: position.z },
-      target: { x: roomCenter.x, y: roomCenter.y, z: roomCenter.z },
-    })
+    const { x, y, z } = room.position
+    glide({ position: { x: x + 10, y: y + 10, z: z + 15 }, target: { x, y, z } })
 
     return { exploded: true, roomId: roomId }
   }
