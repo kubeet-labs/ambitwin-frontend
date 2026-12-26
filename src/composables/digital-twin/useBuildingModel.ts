@@ -176,6 +176,7 @@ export function useBuildingModel() {
   const setFloor = (floorY: number | null) => {
     selectedFloor.value = floorY
     selectedRoomId.value = null
+    isExploded.value = false
   }
 
   return {

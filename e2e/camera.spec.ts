@@ -21,6 +21,13 @@ rooms.push({
   position: { x: 25, y: 2, z: 16 },
   dimensions: { width: 2, height: 4, depth: 7 },
 })
+rooms.push({
+  id: 'R-attic',
+  name: 'Attic',
+  capacity: 1,
+  position: { x: 0, y: 6, z: 0 },
+  dimensions: { width: 6, height: 4, depth: 7 },
+})
 
 async function stubBackend(page: Page) {
   const json = (route: Route, body: unknown) => route.fulfill({ json: body })
@@ -143,4 +150,14 @@ test('focus keeps only the chosen room, and can be left after deselecting it', a
   await expect(focus).toBeEnabled()
   await press(page, 'Focus on Room')
   await expect(closet).toBeVisible()
+})
+
+test('choosing a floor leaves focus, so its rooms are shown', async ({ page }) => {
+  await page.goto('/model')
+  await page.getByText('Room 11', { exact: true }).click()
+  await press(page, 'Focus on Room')
+  await expect(page.getByText('Attic', { exact: true })).toBeHidden()
+
+  await page.getByLabel('Floor selection').selectOption({ label: 'Floor 1 · 6 m' })
+  await expect(page.getByText('Attic', { exact: true })).toBeVisible()
 })
