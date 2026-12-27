@@ -1,24 +1,23 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { NotificationType } from '@/types/commons/notification.ts'
 import { METRIC_DISPLAY } from '@/utils/dashboard/metricDisplay.ts'
 import { useAuthStore } from '@/stores/authentication/authentication.ts'
 import { useNotificationStore } from '@/stores/commons/notification.ts'
-import PopoverMenu from '@/components/commons/overlays/PopoverMenu.vue'
+import BaseModal from '@/components/commons/overlays/BaseModal.vue'
 import IconButton from '@/components/commons/base/IconButton.vue'
 import BaseIcon from '@/components/commons/base/BaseIcon.vue'
 import ToggleSwitch from '@/components/commons/base/ToggleSwitch.vue'
 
-const props = withDefaults(defineProps<{ domainName: string; size?: 'sm' | 'md' }>(), {
-  size: 'md',
-})
+const props = defineProps<{ domainName: string }>()
 
 const METRICS = Object.values(NotificationType)
 
 const { t } = useI18n()
 const authStore = useAuthStore()
 const notificationStore = useNotificationStore()
+const open = ref(false)
 
 const isOn = (metric: NotificationType) => notificationStore.isSubscribed(props.domainName, metric)
 const onCount = computed(() => METRICS.filter(isOn).length)
@@ -32,26 +31,18 @@ const toggle = (metric: NotificationType) =>
 </script>
 
 <template>
-  <PopoverMenu width="w-64" @click.stop>
-    <template #trigger="{ toggle: toggleMenu, open }">
-      <IconButton
-        :icon="onCount > 0 ? 'bell-ringing' : 'bell-slash'"
-        :size="size"
-        :active="open"
-        :label="t('domains.administration.alerts.bell', { on: onCount, total: METRICS.length })"
-        @click="toggleMenu"
-      />
-    </template>
-
-    <div class="flex items-baseline justify-between px-2.5 pb-2 pt-1.5">
-      <span class="truncate text-label-header uppercase text-on-surface-variant">
-        {{ domainName }}
-      </span>
-      <span class="text-label-stat text-on-surface-variant"
-        >{{ onCount }}/{{ METRICS.length }}</span
-      >
-    </div>
-
+  <IconButton
+    :icon="onCount > 0 ? 'bell-ringing' : 'bell-slash'"
+    :label="t('domains.administration.alerts.bell', { on: onCount, total: METRICS.length })"
+    @click="open = true"
+  />
+  <BaseModal
+    :open="open"
+    size="sm"
+    icon="bell-ringing"
+    :title="t('domains.administration.alerts.title', { domain: domainName })"
+    @close="open = false"
+  >
     <label
       v-for="metric in METRICS"
       :key="metric"
@@ -73,5 +64,5 @@ const toggle = (metric: NotificationType) =>
         @update:model-value="toggle(metric)"
       />
     </label>
-  </PopoverMenu>
+  </BaseModal>
 </template>

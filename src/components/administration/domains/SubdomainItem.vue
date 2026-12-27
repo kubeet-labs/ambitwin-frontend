@@ -2,7 +2,6 @@
 import { useI18n } from 'vue-i18n'
 import BaseIcon from '@/components/commons/base/BaseIcon.vue'
 import IconButton from '@/components/commons/base/IconButton.vue'
-import AlertSubscriptionMenu from '@/components/administration/domains/AlertSubscriptionMenu.vue'
 
 defineProps<{
   name: string
@@ -33,7 +32,6 @@ const { t } = useI18n()
         <span class="text-on-surface-variant">.{{ parent }}</span>
       </span>
     </button>
-    <AlertSubscriptionMenu :domain-name="name" size="sm" />
     <IconButton
       v-if="canUpload"
       icon="upload-simple"
