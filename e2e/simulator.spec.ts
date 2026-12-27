@@ -25,15 +25,17 @@ const building = {
 }
 
 /** Stubs the dashboard's backend; the simulation route answers `startStatus` to a start. */
-async function stubBackend(page: Page, startStatus = 204): Promise<string[]> {
+async function stubBackend(
+  page: Page,
+  startStatus = 204,
+  role = 'business_admin',
+): Promise<string[]> {
   const calls: string[] = []
   let running = false
   const json = (route: Route, body: unknown) => route.fulfill({ json: body })
 
   await page.route('**/gateway/me', (route) => json(route, { sub: 'u1', accountName: 'Tester' }))
-  await page.route('**/tenancy/me/memberships', (route) =>
-    json(route, [{ domain: DOMAIN, role: 'business_admin' }]),
-  )
+  await page.route('**/tenancy/me/memberships', (route) => json(route, [{ domain: DOMAIN, role }]))
   await page.route(`**/twin/buildings/${DOMAIN}`, (route) => json(route, [building]))
   await page.route('**/telemetry/contracts', (route) => json(route, { metrics: [] }))
   await page.route('**/telemetry/*/dashboard*', (route) => json(route, { data: [] }))
@@ -88,12 +90,24 @@ test('starts and stops the simulation through telemetry, never a simulator', asy
   expect(direct).toEqual([])
 })
 
-test('a start telemetry refuses leaves the toggle on Start', async ({ page }) => {
+test('a start telemetry refuses says so and leaves the toggle on Start', async ({ page }) => {
   const calls = await stubBackend(page, 502)
 
   await openCharts(page)
   await startButton(page).click()
 
   await expect.poll(() => calls.filter((method) => method === 'PUT').length).toBe(1)
+  await expect(page.getByRole('alert')).toHaveText(
+    'The simulator could not be started or stopped. Try again.',
+  )
   await expect(startButton(page)).toBeVisible()
+})
+
+test('someone who may not run the simulator has no button for it', async ({ page }) => {
+  await stubBackend(page, 204, 'standard_customer')
+
+  await openCharts(page)
+
+  await expect(page.getByRole('radiogroup', { name: 'Range' })).toBeVisible()
+  await expect(startButton(page)).toBeHidden()
 })

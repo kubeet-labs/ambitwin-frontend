@@ -1,21 +1,23 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { DomainToAddWithVisibilityPayload } from '@/types/domains/domain.ts'
+import { useDomainsStore } from '@/stores/domains/domain.ts'
 import { composeDomainName, isValidDomainName } from '@/utils/domains/domains.ts'
 import BaseModal from '@/components/commons/overlays/BaseModal.vue'
 import BaseButton from '@/components/commons/base/BaseButton.vue'
 import ToggleSwitch from '@/components/commons/base/ToggleSwitch.vue'
 import BaseIcon from '@/components/commons/base/BaseIcon.vue'
 import FormField from '@/components/commons/forms/FormField.vue'
+import FormMessage from '@/components/commons/forms/FormMessage.vue'
 import TextInput from '@/components/commons/forms/TextInput.vue'
 import SelectInput from '@/components/commons/forms/SelectInput.vue'
 
-const props = defineProps<{ open: boolean; submitting: boolean; parentChoices?: string[] }>()
+const props = defineProps<{ open: boolean; parentChoices?: string[] }>()
 
-const emit = defineEmits<{ close: []; create: [payload: DomainToAddWithVisibilityPayload] }>()
+const emit = defineEmits<{ close: []; created: [isSubdomain: boolean] }>()
 
 const { t } = useI18n()
+const domainsStore = useDomainsStore()
 
 const blank = () => ({
   name: '',
@@ -24,6 +26,8 @@ const blank = () => ({
 })
 const form = reactive(blank())
 const error = ref<string | null>(null)
+const createFailed = ref(false)
+const isSubmitting = ref(false)
 
 watch(
   () => props.open,
@@ -31,6 +35,7 @@ watch(
     if (!open) return
     Object.assign(form, blank())
     error.value = null
+    createFailed.value = false
   },
 )
 
@@ -41,17 +46,32 @@ const parentOptions = computed(() => [
 
 const fullName = computed(() => composeDomainName(form.name.trim(), form.parent))
 
-const submit = () => {
+const submit = async () => {
+  error.value = null
+  createFailed.value = false
   if (!isValidDomainName(fullName.value)) {
     error.value = t('domains.modal.errorInvalidMain')
     return
   }
   const parent = form.parent.trim().toLowerCase()
-  emit('create', {
-    name: fullName.value.toLowerCase(),
-    isVisibleFromOutside: form.isVisibleFromOutside,
-    ...(parent ? { masterDomain: parent } : {}),
-  })
+  isSubmitting.value = true
+  try {
+    await domainsStore.createNewDomain({
+      name: fullName.value.toLowerCase(),
+      isVisibleFromOutside: form.isVisibleFromOutside,
+      ...(parent ? { masterDomain: parent } : {}),
+    })
+    emit('created', !!parent)
+  } catch (cause) {
+    console.error(cause)
+    if ((cause as { code?: string }).code === 'NAME_TAKEN') {
+      error.value = t('domains.inputs.alreadyPresent')
+    } else {
+      createFailed.value = true
+    }
+  } finally {
+    isSubmitting.value = false
+  }
 }
 </script>
 
@@ -104,11 +124,12 @@ const submit = () => {
           :label="t('domains.inputs.visibleFromOutside')"
         />
       </div>
+      <FormMessage v-if="createFailed">{{ t('domains.modal.createFailed') }}</FormMessage>
     </form>
 
     <template #footer>
       <BaseButton variant="ghost" @click="emit('close')">{{ t('commons.cancel') }}</BaseButton>
-      <BaseButton type="submit" form="create-domain" variant="primary" :loading="submitting">
+      <BaseButton type="submit" form="create-domain" variant="primary" :loading="isSubmitting">
         {{ t('commons.create') }}
       </BaseButton>
     </template>

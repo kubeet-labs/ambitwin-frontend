@@ -38,8 +38,7 @@ export const useNotificationStore = defineStore('notification', {
       })
 
       if (!response.ok) {
-        console.error(`Failed to update preference: ${await readErrorMessage(response)}`)
-        return
+        throw new Error(`Failed to update preference: ${await readErrorMessage(response)}`)
       }
 
       // Optimistically update the UI store

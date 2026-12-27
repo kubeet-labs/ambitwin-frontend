@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { DomainToAddWithVisibilityPayload } from '@/types/domains/domain.ts'
 import { useDomainsStore } from '@/stores/domains/domain.ts'
 import { useManagedDomains } from '@/composables/administration/useManagedDomains.ts'
 import AppLayout from '@/components/commons/layout/AppLayout.vue'
@@ -18,7 +17,6 @@ const { groups, isLoading, refresh, invalidate } = useManagedDomains()
 const selectedDomain = ref<string | null>(null)
 const qrCodes = ref<Record<string, string>>({})
 const isLoadingQr = ref(false)
-const isCreating = ref(false)
 const isCreateOpen = ref(false)
 const uploadTarget = ref<string | null>(null)
 
@@ -37,18 +35,10 @@ const selectDomain = async (domain: string) => {
   }
 }
 
-const create = async (payload: DomainToAddWithVisibilityPayload) => {
-  isCreating.value = true
-  try {
-    await domainsStore.createNewDomain(payload)
-    invalidate(!!payload.masterDomain)
-    await refresh()
-    isCreateOpen.value = false
-  } catch (error) {
-    console.error(error)
-  } finally {
-    isCreating.value = false
-  }
+const created = async (isSubdomain: boolean) => {
+  isCreateOpen.value = false
+  invalidate(isSubdomain)
+  await refresh()
 }
 </script>
 
@@ -79,10 +69,9 @@ const create = async (payload: DomainToAddWithVisibilityPayload) => {
 
     <CreateDomainModal
       :open="isCreateOpen"
-      :submitting="isCreating"
       :parent-choices="parentChoices"
       @close="isCreateOpen = false"
-      @create="create"
+      @created="created"
     />
     <RegisterBuildingModal
       :open="!!uploadTarget"

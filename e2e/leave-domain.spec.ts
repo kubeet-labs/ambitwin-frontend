@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-/** Leaving a domain, with tenancy stubbed: the browser asks first, for private domains too. */
+/** Joining and leaving a domain, with tenancy stubbed: the browser asks first, for private domains too. */
 
 const membership = (domain: string) => ({ domain, role: 'business_admin' })
 
@@ -61,4 +61,33 @@ test('refusing the question keeps the membership', async ({ page }) => {
   await expect(dialog).toBeHidden()
   await expect(leaveButton(page, 'public.example')).toBeVisible()
   expect(left).toEqual([])
+})
+
+test('a leave tenancy refuses says so and keeps the membership', async ({ page }) => {
+  await openDomains(page)
+  await page.route('**/tenancy/domains/*/members/u1', (route) =>
+    route.fulfill({ status: 500, body: 'internal error' }),
+  )
+
+  await leaveButton(page, 'public.example').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Leave' }).click()
+
+  await expect(page.getByText('You could not leave public.example. Try again.')).toBeVisible()
+  await expect(leaveButton(page, 'public.example')).toBeVisible()
+})
+
+test('a join tenancy refuses says so', async ({ page }) => {
+  await openDomains(page)
+  await page.route('**/tenancy/me/memberships', (route) => route.fulfill({ json: [] }))
+  await page.route('**/tenancy/domains/*/join', (route) =>
+    route.fulfill({ status: 500, body: 'internal error' }),
+  )
+  await page.reload()
+
+  await page
+    .getByRole('row', { name: 'public.example' })
+    .getByRole('button', { name: 'Join' })
+    .click()
+
+  await expect(page.getByText('You could not join public.example. Try again.')).toBeVisible()
 })
