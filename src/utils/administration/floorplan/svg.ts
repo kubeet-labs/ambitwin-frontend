@@ -1,6 +1,6 @@
 /// SVG floor plan reader: the first rung of the format ladder in `design/floor-plans.qd`.
 
-import type { PlanReading, PlanShape } from './draft.ts'
+import { PlanError, type PlanReading, type PlanShape, type PlanWarning } from './draft.ts'
 
 /** Translation and scale accumulated from ancestor `transform` attributes. */
 interface Transform {
@@ -146,7 +146,7 @@ const parse = (source: string): Document => {
   const document = new DOMParser().parseFromString(source, 'image/svg+xml')
   const root = document.documentElement
   if (!root || root.tagName.toLowerCase() !== 'svg' || document.querySelector('parsererror')) {
-    throw new Error('Not an SVG drawing.')
+    throw new PlanError('notSvg')
   }
   return document
 }
@@ -213,8 +213,7 @@ export function readSvg(source: string): PlanReading {
 
   const warnings = Array.from(
     skipped,
-    ([name, count]) =>
-      `${count} shape${count > 1 ? 's' : ''} skipped: the transform "${name}" cannot produce an axis-aligned room.`,
+    ([transform, count]): PlanWarning => ({ code: 'transform', count, transform }),
   )
 
   return { shapes, warnings }

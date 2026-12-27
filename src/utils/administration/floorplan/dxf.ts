@@ -5,7 +5,7 @@
 /// walked past. Hand-rolled on purpose: a parser library adds coverage that cannot be
 /// verified without real drawings, and this file is smaller than the lockfile churn.
 
-import type { PlanReading, PlanShape } from './draft.ts'
+import { PlanError, type PlanReading, type PlanShape, type PlanWarning } from './draft.ts'
 
 interface Pair {
   code: number
@@ -28,19 +28,19 @@ const UNITS_PER_METRE: Record<number, number> = {
 
 const pairsOf = (source: string): Pair[] => {
   if (source.trimStart().startsWith('AutoCAD Binary DXF')) {
-    throw new Error('This is a binary DXF. Re-export it as ASCII DXF.')
+    throw new PlanError('binaryDxf')
   }
 
   const lines = source.split(/\r?\n/)
   const pairs: Pair[] = []
   for (let i = 0; i + 1 < lines.length; i += 2) {
     const code = Number(lines[i]!.trim())
-    if (!Number.isInteger(code)) throw new Error('Not a DXF drawing.')
+    if (!Number.isInteger(code)) throw new PlanError('notDxf')
     pairs.push({ code, value: lines[i + 1]!.trim() })
   }
 
   if (!pairs.some((pair) => pair.code === 0 && pair.value === 'SECTION')) {
-    throw new Error('Not a DXF drawing.')
+    throw new PlanError('notDxf')
   }
   return pairs
 }
@@ -193,12 +193,7 @@ export function readDxf(source: string): PlanReading {
     if (enclosing[0]) enclosing[0].label = anchor.text
   }
 
-  const warnings =
-    blocks > 0
-      ? [
-          `${blocks} block reference${blocks > 1 ? 's' : ''} skipped: rooms drawn inside a block are not read.`,
-        ]
-      : []
+  const warnings: PlanWarning[] = blocks > 0 ? [{ code: 'blocks', count: blocks }] : []
 
   return { shapes, warnings }
 }

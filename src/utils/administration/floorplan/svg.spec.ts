@@ -93,8 +93,7 @@ describe('readSvg', () => {
   it('warns about a rotated shape instead of squaring it off silently', () => {
     const { warnings } = extractSvg(transformedPlan, { unitsPerMetre: 10 })
 
-    expect(warnings).toHaveLength(1)
-    expect(warnings[0]).toMatch(/rotate/)
+    expect(warnings).toEqual([{ code: 'transform', count: 1, transform: 'rotate' }])
   })
 
   it('places the plan at the origin regardless of where it was drawn', () => {
@@ -130,10 +129,12 @@ describe('readSvg', () => {
         `<svg xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="10" height="10"/></svg>`,
         { unitsPerMetre: 10 },
       ),
-    ).toThrow(/no rooms/i)
+    ).toThrow(expect.objectContaining({ code: 'noRooms' }))
   })
 
   it('refuses input that is not an SVG', () => {
-    expect(() => extractSvg('{"rooms":[]}', { unitsPerMetre: 10 })).toThrow(/svg/i)
+    expect(() => extractSvg('{"rooms":[]}', { unitsPerMetre: 10 })).toThrow(
+      expect.objectContaining({ code: 'notSvg' }),
+    )
   })
 })

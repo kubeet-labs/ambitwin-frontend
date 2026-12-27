@@ -4,6 +4,7 @@
 
 import {
   floorsToBuilding,
+  PlanError,
   type ExtractionResult,
   type PlanOptions,
   type PlanReading,
@@ -64,17 +65,18 @@ export async function extractPlans(
   uploads: PlanUpload[],
   options: PlanOptions,
 ): Promise<ExtractionResult> {
-  const warnings: string[] = []
+  const warnings: ExtractionResult['warnings'] = []
   const floors = []
 
   for (const upload of uploads) {
     const extension = extensionOf(upload.name)
     const read = READERS[extension]
-    if (!read) throw new Error(`No floor plan extractor for .${extension} drawings.`)
+    if (!read) throw new PlanError('unknownFormat', { extension })
 
     const reading = await read(upload.bytes)
-    warnings.push(...reading.warnings.map((warning) => `Floor ${upload.floorIndex}: ${warning}`))
-    floors.push({ floorIndex: upload.floorIndex, shapes: reading.shapes })
+    const { floorIndex } = upload
+    warnings.push(...reading.warnings.map((warning) => ({ ...warning, floorIndex })))
+    floors.push({ floorIndex, shapes: reading.shapes })
   }
 
   return { building: floorsToBuilding(floors, options), warnings }

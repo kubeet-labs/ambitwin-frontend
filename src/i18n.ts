@@ -63,7 +63,6 @@ const messages = {
         usernamePlaceholder: 'Enter your username',
         password: 'Password',
         passwordPlaceholder: '••••••••',
-        forgotPassword: 'Forgot Password?',
         email: 'Email',
         emailPlaceholder: "name{'@'}school.edu",
         name: 'Name',
@@ -457,8 +456,8 @@ const messages = {
         devices: {
           router: 'Router',
           temperature: 'Thermostat',
-          airQuality: 'Air quality station',
-          peopleCount: 'People counter',
+          air_quality: 'Air quality station',
+          people_count: 'People counter',
         },
         unplacedTitle: 'No unplaced sensors | 1 unplaced sensor | {count} unplaced sensors',
         unplacedHint: 'These sensors have no room and no position, so the scene cannot show them.',
@@ -541,6 +540,22 @@ const messages = {
           change: 'Change floors',
           invalid: 'Could not read that drawing.',
           warnings: 'Parts of the drawing were skipped',
+          skipped: {
+            blocks:
+              '{count} block reference skipped: rooms drawn inside a block are not read. | {count} block references skipped: rooms drawn inside a block are not read.',
+            pages: 'Only page 1 was read: a drawing is one floor, and this PDF has {count} pages.',
+            transform:
+              '{count} shape skipped: the transform "{transform}" cannot produce an axis-aligned room. | {count} shapes skipped: the transform "{transform}" cannot produce an axis-aligned room.',
+          },
+          errors: {
+            binaryDxf: 'This is a binary DXF. Re-export it as ASCII DXF.',
+            noRooms: 'Found no rooms: no labelled shape in the drawing.',
+            notDxf: 'Not a DXF drawing.',
+            notPdf: 'Not a PDF drawing.',
+            notSvg: 'Not an SVG drawing.',
+            pdfNotOpened: 'That PDF could not be opened: {reason}',
+            unknownFormat: 'No floor plan extractor for .{extension} drawings.',
+          },
         },
         preview: {
           button: 'Preview building',
@@ -625,9 +640,8 @@ const messages = {
       input: {
         username: 'Nome utente',
         usernamePlaceholder: 'Inserisci il tuo nome utente',
-        password: 'PasswordInput',
+        password: 'Password',
         passwordPlaceholder: '••••••••',
-        forgotPassword: 'PasswordInput dimenticata?',
         email: 'Email',
         emailPlaceholder: "nome{'@'}scuola.it",
         name: 'Nome',
@@ -1024,8 +1038,8 @@ const messages = {
         devices: {
           router: 'Router',
           temperature: 'Termostato',
-          airQuality: 'Stazione qualità aria',
-          peopleCount: 'Contapersone',
+          air_quality: 'Stazione qualità aria',
+          people_count: 'Contapersone',
         },
         unplacedTitle:
           'Nessun sensore senza posizione | 1 sensore senza posizione | {count} sensori senza posizione',
@@ -1113,6 +1127,23 @@ const messages = {
           change: 'Cambia piani',
           invalid: 'Impossibile leggere il disegno.',
           warnings: 'Parti del disegno sono state ignorate',
+          skipped: {
+            blocks:
+              '{count} riferimento a un blocco ignorato: le stanze disegnate dentro un blocco non vengono lette. | {count} riferimenti a blocchi ignorati: le stanze disegnate dentro un blocco non vengono lette.',
+            pages:
+              'È stata letta solo la pagina 1: un disegno è un piano, e questo PDF ha {count} pagine.',
+            transform:
+              '{count} forma ignorata: con la trasformazione "{transform}" non si può ricavare una stanza dritta. | {count} forme ignorate: con la trasformazione "{transform}" non si può ricavare una stanza dritta.',
+          },
+          errors: {
+            binaryDxf: 'Questo è un DXF binario. Esportalo di nuovo come DXF ASCII.',
+            noRooms: 'Nessuna stanza trovata: nel disegno nessuna forma ha un nome.',
+            notDxf: 'Il file non è un disegno DXF.',
+            notPdf: 'Il file non è un disegno PDF.',
+            notSvg: 'Il file non è un disegno SVG.',
+            pdfNotOpened: 'Impossibile aprire il PDF: {reason}',
+            unknownFormat: 'I disegni .{extension} non si possono leggere.',
+          },
         },
         preview: {
           button: "Anteprima dell'edificio",

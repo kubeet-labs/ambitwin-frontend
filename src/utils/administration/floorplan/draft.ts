@@ -16,10 +16,38 @@ export interface PlanShape {
   label?: string
 }
 
+/** A part of the drawing that was left behind. Worded in `i18n.ts`, under `plan.skipped`. */
+export interface PlanWarning {
+  code: 'blocks' | 'pages' | 'transform'
+  count: number
+  transform?: string
+}
+
+export type PlanErrorCode =
+  | 'binaryDxf'
+  | 'noRooms'
+  | 'notDxf'
+  | 'notPdf'
+  | 'notSvg'
+  | 'pdfNotOpened'
+  | 'unknownFormat'
+
+/** A drawing that cannot be used. Worded in `i18n.ts`, under `plan.errors`. */
+export class PlanError extends Error {
+  readonly code: PlanErrorCode
+  readonly values: Record<string, string>
+
+  constructor(code: PlanErrorCode, values: Record<string, string> = {}) {
+    super(code)
+    this.code = code
+    this.values = values
+  }
+}
+
 /** What a format reader produces: geometry, plus what it had to leave behind. */
 export interface PlanReading {
   shapes: PlanShape[]
-  warnings: string[]
+  warnings: PlanWarning[]
 }
 
 /** One drawing, and which storey of the building it is. */
@@ -50,7 +78,7 @@ export interface ExtractedBuilding {
 
 export interface ExtractionResult {
   building: ExtractedBuilding
-  warnings: string[]
+  warnings: (PlanWarning & { floorIndex: number })[]
 }
 
 const slugify = (label: string): string =>
@@ -115,7 +143,7 @@ export function floorsToBuilding(floors: PlanFloor[], options: PlanOptions): Ext
     .filter((storey) => storey.rooms.length > 0)
     .sort((a, b) => a.floorIndex - b.floorIndex)
 
-  if (storeys.length === 0) throw new Error('Found no rooms: no labelled shape in the drawing.')
+  if (storeys.length === 0) throw new PlanError('noRooms')
 
   const scale = options.unitsPerMetre
   const floorHeight = options.floorHeight ?? DEFAULT_FLOOR_HEIGHT

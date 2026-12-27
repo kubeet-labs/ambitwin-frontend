@@ -46,7 +46,7 @@ describe('plan dispatch', () => {
       extractPlans([{ name: 'plan.dwg', bytes: bytes('AC1027'), floorIndex: 0 }], {
         unitsPerMetre: 1,
       }),
-    ).rejects.toThrow(/dwg/i)
+    ).rejects.toMatchObject({ code: 'unknownFormat', values: { extension: 'dwg' } })
   })
 
   it('offers the scale a DXF declares, and nothing for a format that cannot', async () => {
@@ -134,7 +134,6 @@ describe('multiple floors', () => {
       { unitsPerMetre: 10 },
     )
 
-    expect(warnings).toHaveLength(1)
-    expect(warnings[0]).toMatch(/^Floor 1:/)
+    expect(warnings).toEqual([{ code: 'transform', count: 1, transform: 'rotate', floorIndex: 1 }])
   })
 })

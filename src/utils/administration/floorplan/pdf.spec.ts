@@ -58,6 +58,6 @@ describe('readPdf', () => {
   it('refuses input that is not a PDF', async () => {
     const notPdf = new TextEncoder().encode('{"rooms":[]}').buffer as ArrayBuffer
 
-    await expect(readPdf(notPdf)).rejects.toThrow(/pdf/i)
+    await expect(readPdf(notPdf)).rejects.toMatchObject({ code: 'notPdf' })
   })
 })
