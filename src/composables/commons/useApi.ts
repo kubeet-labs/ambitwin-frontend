@@ -59,26 +59,6 @@ export async function readErrorMessage(response: Response): Promise<string> {
   return errorMessageFrom(response.status, await response.text())
 }
 
-/**
- * Retries a request when `fetch` itself rejects (e.g. a reset connection), not on
- * HTTP error statuses — those are valid responses the caller decides how to handle.
- */
-export async function makeRequestWithRetry(
-  url: string,
-  method: string = 'GET',
-  options: RequestInit = {},
-  retries: number = 2,
-): Promise<Response> {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await makeRequest(url, method, options)
-    } catch (err) {
-      if (attempt >= retries) throw err
-      await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)))
-    }
-  }
-}
-
 export function makeExternalRequest(
   url: string,
   method: string = 'GET',

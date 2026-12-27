@@ -32,6 +32,7 @@ const {
 } = useBuildingDraft()
 
 const error = ref<string | null>(null)
+const isStillPreparing = ref(false)
 // The drawings are kept, so a new scale re-extracts without a second upload.
 const planUploads = ref<PlanUpload[]>([])
 const unitsPerMetre = ref(1)
@@ -42,6 +43,7 @@ const canSave = computed(() => hasData.value && !isSubmitting.value)
 
 const reset = () => {
   error.value = null
+  isStillPreparing.value = false
   planWarnings.value = []
   planUploads.value = []
   clear()
@@ -101,8 +103,10 @@ const close = () => {
 const save = async () => {
   if (!canSave.value) return
   try {
-    await submit(props.domainName)
-    close()
+    if (await submit(props.domainName)) return close()
+    // The server goes on alone: an empty form is what stops a second building.
+    reset()
+    isStillPreparing.value = true
   } catch (cause) {
     console.error(cause)
     error.value = t('model.register.saveFailed')
@@ -123,6 +127,9 @@ const save = async () => {
       <SourcePicker :disabled="isSubmitting" @json="onJson" @plans="dialog = 'plans'" />
 
       <FormMessage v-if="error">{{ error }}</FormMessage>
+      <FormMessage v-if="isStillPreparing" tone="info">
+        {{ t('model.register.stillPreparing') }}
+      </FormMessage>
 
       <PlanCalibration
         v-if="planUploads.length"

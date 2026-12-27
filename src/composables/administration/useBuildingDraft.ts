@@ -1,5 +1,5 @@
 import { ref, computed } from 'vue'
-import { makeRequest, makeRequestWithRetry } from '@/composables/commons/useApi.ts'
+import { makeRequest } from '@/composables/commons/useApi.ts'
 import { useBuildingsStore } from '@/stores/digital-twin/buildings.ts'
 import type { BuildingDraft, RoomDraft } from '@/types/administration/buildingDraft.ts'
 import type { MetricContract } from '@/types/dashboard/table.ts'
@@ -7,7 +7,6 @@ import {
   CAPACITY_LIMIT,
   limitedMetrics,
   defaultBuildingThresholds,
-  thresholdWrites,
 } from '@/utils/administration/thresholds.ts'
 
 const fetchCatalog = async (): Promise<MetricContract[]> => {
@@ -57,8 +56,9 @@ export function useBuildingDraft() {
     draft.value = null
   }
 
-  const submit = async (domainName: string): Promise<void> => {
-    if (!draft.value) return
+  /** Resolves true once the building is ready, false when it is still being prepared. */
+  const submit = async (domainName: string): Promise<boolean> => {
+    if (!draft.value) return false
     isSubmitting.value = true
 
     try {
@@ -72,16 +72,13 @@ export function useBuildingDraft() {
           dimensions: r.dimensions,
           color: r.color,
         })),
+        thresholds: {
+          building: draft.value.thresholds,
+          rooms: Object.fromEntries(draft.value.rooms.map((r) => [r.id, r.thresholds])),
+        },
       }
 
-      const buildingId = await buildingsStore.register(twinPayload, domainName)
-
-      // at most two writes per metric, each touching a different row, so they overlap
-      await Promise.all(
-        thresholdWrites(catalog.value, buildingId, draft.value).map(({ path, body }) =>
-          makeRequestWithRetry(path, 'PATCH', { body: JSON.stringify(body) }),
-        ),
-      )
+      return await buildingsStore.register(twinPayload, domainName)
     } finally {
       isSubmitting.value = false
     }
