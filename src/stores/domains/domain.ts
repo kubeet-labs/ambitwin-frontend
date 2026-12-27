@@ -10,10 +10,6 @@ import {
   toMemberships,
 } from '@/utils/domains/domains.ts'
 
-// Roles a business_admin can mint an invite code for — mirrors auth-contracts' role ladder
-// minus platform-level "admin". tenancy enforces actual redemption; this only gates the QR tabs offered.
-const INVITABLE_ROLES = ['business_admin', 'business_staff', 'standard_customer']
-
 export const useDomainsStore = defineStore('domains', {
   state: () => ({
     memberships: null as DomainMembership[] | null,
@@ -196,33 +192,22 @@ export const useDomainsStore = defineStore('domains', {
       }
     },
 
-    // Mints one invite code per grantable role, keyed by role. QrCodeCard turns any string
-    // into a QR image, so an invite code works as a drop-in payload with no changes needed there.
-    async getDomainQRs(domainName: string) {
-      const qrCodes: Record<string, string> = {}
-
-      await Promise.all(
-        INVITABLE_ROLES.map(async (role) => {
-          try {
-            const response = await makeRequest(
-              `/tenancy/domains/${encodeURIComponent(domainName)}/invite-codes`,
-              'POST',
-              { body: JSON.stringify({ role }) },
-            )
-            if (!response.ok) return
-            const data = await response.json()
-            qrCodes[role] = data.code
-          } catch {
-            // Best-effort per role — e.g. a caller who isn't business_admin
-            // of this domain simply won't get any code back.
-          }
-        }),
+    /** Makes a one-use code that lets its holder join `domainName` as `role`. */
+    async createInviteCode(domainName: string, role: string): Promise<string> {
+      const response = await makeRequest(
+        `/tenancy/domains/${encodeURIComponent(domainName)}/invite-codes`,
+        'POST',
+        { body: JSON.stringify({ role }) },
       )
-
-      return qrCodes
+      if (!response.ok) {
+        const error = new Error('Failed to create the invite code')
+        if (response.status === 403) (error as Error & { code?: string }).code = 'FORBIDDEN'
+        throw error
+      }
+      return (await response.json()).code
     },
 
-    // The joining-side counterpart to getDomainQRs: redeems a code minted by a business_admin
+    // The joining-side counterpart to createInviteCode: redeems a code minted by a business_admin
     // ("paste the code you were given").
     async redeemInviteCode(code: string) {
       const response = await makeRequest(
