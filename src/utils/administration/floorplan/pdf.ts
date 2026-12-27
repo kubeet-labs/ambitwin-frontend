@@ -5,7 +5,7 @@
 /// not a text format anyone should hand-roll. pdf.js is loaded through a dynamic import so
 /// it stays out of the main bundle: it is over a megabyte, and most sessions never open a PDF.
 
-import type { PlanReading, PlanShape } from './draft.ts'
+import { PlanError, type PlanReading, type PlanShape, type PlanWarning } from './draft.ts'
 
 /**
  * pdf.js hands back a path's bounding box already resolved into page space, which is the
@@ -42,7 +42,7 @@ const load = async () => {
 
 export async function readPdf(bytes: ArrayBuffer): Promise<PlanReading> {
   const header = new TextDecoder().decode(bytes.slice(0, 5))
-  if (header !== '%PDF-') throw new Error('Not a PDF drawing.')
+  if (header !== '%PDF-') throw new PlanError('notPdf')
 
   const pdfjs = await load()
   // Teardown lives on the loading task, not on the document, so keep hold of it.
@@ -55,15 +55,10 @@ export async function readPdf(bytes: ArrayBuffer): Promise<PlanReading> {
     // Carry the reason: a failed open is rare, and "could not be opened" alone is a
     // dead end for whoever has to work out why.
     const reason = error instanceof Error ? error.message : String(error)
-    throw new Error(`That PDF could not be opened: ${reason}`)
+    throw new PlanError('pdfNotOpened', { reason })
   }
 
-  const warnings: string[] = []
-  if (file.numPages > 1) {
-    warnings.push(
-      `Only page 1 was read: a drawing is one floor, and this PDF has ${file.numPages} pages.`,
-    )
-  }
+  const warnings: PlanWarning[] = file.numPages > 1 ? [{ code: 'pages', count: file.numPages }] : []
 
   const page = await file.getPage(1)
   const operators = await page.getOperatorList()

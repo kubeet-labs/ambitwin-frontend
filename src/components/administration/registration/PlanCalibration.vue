@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import type { ExtractionResult } from '@/utils/administration/floorplan/draft.ts'
 import BaseButton from '@/components/commons/base/BaseButton.vue'
 import BaseIcon from '@/components/commons/base/BaseIcon.vue'
 import FormField from '@/components/commons/forms/FormField.vue'
 import TextInput from '@/components/commons/forms/TextInput.vue'
 import FormMessage from '@/components/commons/forms/FormMessage.vue'
 
-defineProps<{ count: number; warnings: string[] }>()
+defineProps<{ count: number; warnings: ExtractionResult['warnings'] }>()
 
 defineEmits<{ change: [] }>()
 
@@ -38,7 +39,10 @@ const { t } = useI18n()
     <FormMessage v-if="warnings.length" tone="warning">
       <p class="font-semibold">{{ t('model.register.plan.warnings') }}</p>
       <ul class="mt-1 list-disc pl-4">
-        <li v-for="warning in warnings" :key="warning">{{ warning }}</li>
+        <li v-for="(warning, index) in warnings" :key="index">
+          {{ t('model.register.plan.floorRow', { index: warning.floorIndex }) }}:
+          {{ t(`model.register.plan.skipped.${warning.code}`, { ...warning }, warning.count) }}
+        </li>
       </ul>
     </FormMessage>
   </section>

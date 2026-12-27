@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { PlanError, type ExtractionResult } from '@/utils/administration/floorplan/draft.ts'
 import { extractPlans, type PlanUpload } from '@/utils/administration/floorplan/index.ts'
 import { useBuildingDraft } from '@/composables/administration/useBuildingDraft.ts'
 import BaseModal from '@/components/commons/overlays/BaseModal.vue'
@@ -36,7 +37,7 @@ const isStillPreparing = ref(false)
 // The drawings are kept, so a new scale re-extracts without a second upload.
 const planUploads = ref<PlanUpload[]>([])
 const unitsPerMetre = ref(1)
-const planWarnings = ref<string[]>([])
+const planWarnings = ref<ExtractionResult['warnings']>([])
 const dialog = ref<'plans' | 'preview' | null>(null)
 
 const canSave = computed(() => hasData.value && !isSubmitting.value)
@@ -49,21 +50,36 @@ const reset = () => {
   clear()
 }
 
+const loadModel = async (building: unknown) => {
+  try {
+    await loadFromJson(building)
+  } catch (cause) {
+    console.error(cause)
+    error.value = t('model.register.catalogFailed')
+  }
+}
+
 // Room ids come from labels and floor, not order, so edited room settings survive a re-extraction.
 const applyPlans = async () => {
   if (planUploads.value.length === 0) return
   error.value = null
+  let extraction: ExtractionResult
   try {
-    const { building, warnings } = await extractPlans(planUploads.value, {
+    extraction = await extractPlans(planUploads.value, {
       name: draft.value?.name?.trim() || planUploads.value[0]!.name.replace(/\.[^.]+$/, ''),
       unitsPerMetre: unitsPerMetre.value,
     })
-    planWarnings.value = warnings
-    await loadFromJson(building)
   } catch (cause) {
+    console.error(cause)
     planWarnings.value = []
-    error.value = cause instanceof Error ? cause.message : t('model.register.plan.invalid')
+    error.value =
+      cause instanceof PlanError
+        ? t(`model.register.plan.errors.${cause.code}`, cause.values)
+        : t('model.register.plan.invalid')
+    return
   }
+  planWarnings.value = extraction.warnings
+  await loadModel(extraction.building)
 }
 
 watch(unitsPerMetre, (scale) => {
@@ -87,12 +103,7 @@ const onJson = async (file: File) => {
     error.value = t('model.register.invalidJson')
     return
   }
-  try {
-    await loadFromJson(building)
-  } catch (cause) {
-    console.error(cause)
-    error.value = t('model.register.catalogFailed')
-  }
+  await loadModel(building)
 }
 
 const close = () => {

@@ -49,16 +49,17 @@ describe('readDxf', () => {
   it('warns that a block reference hides whatever is inside it', () => {
     const { warnings } = build(office, 1000)
 
-    expect(warnings).toHaveLength(1)
-    expect(warnings[0]).toMatch(/block/i)
+    expect(warnings).toEqual([{ code: 'blocks', count: 1 }])
   })
 
   it('refuses input that is not a DXF drawing', () => {
-    expect(() => readDxf('{"rooms":[]}')).toThrow(/dxf/i)
+    expect(() => readDxf('{"rooms":[]}')).toThrow(expect.objectContaining({ code: 'notDxf' }))
   })
 
   it('names binary DXF rather than failing as if the file were corrupt', () => {
-    expect(() => readDxf('AutoCAD Binary DXF')).toThrow(/binary/i)
+    expect(() => readDxf('AutoCAD Binary DXF')).toThrow(
+      expect.objectContaining({ code: 'binaryDxf' }),
+    )
   })
 })
 
