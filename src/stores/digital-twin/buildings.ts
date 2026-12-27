@@ -16,25 +16,21 @@ async function patchThreshold({ path, body }: ThresholdPatch): Promise<void> {
 const PROVISIONING_POLL_MS = 500
 const PROVISIONING_TIMEOUT_MS = 30_000
 
-// Waits for an accepted upload to become a twin. `ready` also means the sensor
-// threshold clone landed -- digital-twin fails the upload if that call is
-// refused -- so there is nothing left for the browser to initialise afterwards.
-async function awaitProvisioned(buildingId: string): Promise<void> {
+// Whether an accepted upload became a twin while we waited. `ready` also means its thresholds
+// are stored. Only `failed` throws: any other trouble leaves the server working on it.
+async function awaitProvisioned(buildingId: string): Promise<boolean> {
   const deadline = Date.now() + PROVISIONING_TIMEOUT_MS
 
-  for (;;) {
-    const res = await makeRequest(`/twin/building/${buildingId}/status`)
-    const status = res.ok ? (await res.json()).status : null
+  while (Date.now() < deadline) {
+    const status = await makeRequest(`/twin/building/${buildingId}/status`)
+      .then(async (res) => (res.ok ? (await res.json()).status : null))
+      .catch(() => null)
 
-    if (status === 'ready') return
-    if (status === 'failed') {
-      throw new Error('Failed to build the twin model')
-    }
-    if (Date.now() > deadline) {
-      throw new Error('Timed out waiting for the twin model to be built')
-    }
+    if (status === 'ready') return true
+    if (status === 'failed') throw new Error('Failed to build the twin model')
     await new Promise((resolve) => setTimeout(resolve, PROVISIONING_POLL_MS))
   }
+  return false
 }
 
 export const useBuildingsStore = defineStore('buildings', {
@@ -94,7 +90,8 @@ export const useBuildingsStore = defineStore('buildings', {
       return this._fetchPromise
     },
 
-    async register(payload: any, targetUploadDomain: string): Promise<string> {
+    /** Resolves true once the building is ready, false when it is still being prepared. */
+    async register(payload: any, targetUploadDomain: string): Promise<boolean> {
       // Already normalized in loadFromJson (room name fallback), so no need to repeat it here.
 
       if (targetUploadDomain && targetUploadDomain !== '') {
@@ -112,8 +109,7 @@ export const useBuildingsStore = defineStore('buildings', {
       }
 
       const { buildingId } = await response.json()
-      await awaitProvisioned(buildingId)
-      return buildingId
+      return awaitProvisioned(buildingId)
     },
 
     // A room's shape, name and capacity come from the uploaded model and are

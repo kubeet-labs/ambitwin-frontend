@@ -484,6 +484,8 @@ const messages = {
       },
       register: {
         saveFailed: 'The building could not be registered. Try again.',
+        stillPreparing:
+          'The building was sent and is still being prepared. Do not send it again: reload the Digital Twin in a few minutes to find it.',
         title: 'Register Building',
         buildingName: 'Building name',
         buildingNamePlaceholder: 'Enter building name',
@@ -1036,6 +1038,8 @@ const messages = {
       },
       register: {
         saveFailed: "Impossibile registrare l'edificio. Riprova.",
+        stillPreparing:
+          "L'edificio è stato inviato ed è ancora in preparazione. Non inviarlo di nuovo: ricarica il Gemello Digitale tra qualche minuto per trovarlo.",
         title: 'Registra Edificio',
         buildingName: 'Nome edificio',
         buildingNamePlaceholder: "Inserisci il nome dell'edificio",
