@@ -10,6 +10,7 @@ import {
 } from '@/utils/digital-twin/buildings.ts'
 import { useUserPermissions } from '@/composables/authentication/useUserPermissions.ts'
 import { useBuildingsStore } from '@/stores/digital-twin/buildings.ts'
+import { forgetThresholds } from '@/composables/digital-twin/useBuildingModel.ts'
 import SidePanel from '@/components/digital-twin/sidebar/SidePanel.vue'
 import BuildingGroup from '@/components/digital-twin/buildings/BuildingGroup.vue'
 import BuildingListItem from '@/components/digital-twin/buildings/BuildingListItem.vue'
@@ -51,6 +52,7 @@ const closeAndReload = () => {
   isEditing.value = false
   editError.value = null
   buildingsStore.invalidate()
+  if (props.selectedId) forgetThresholds(props.selectedId)
   emit('updated')
 }
 

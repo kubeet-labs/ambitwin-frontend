@@ -7,6 +7,7 @@ import { getBuildingData } from '@/composables/commons/useSensorData.ts'
 import type { ApiDataPoint } from '@/composables/commons/useSensorData.ts'
 import { useUserPermissions } from '@/composables/authentication/useUserPermissions.ts'
 import { useBuildingsStore } from '@/stores/digital-twin/buildings.ts'
+import { forgetThresholds } from '@/composables/digital-twin/useBuildingModel.ts'
 import SidePanel from '@/components/digital-twin/sidebar/SidePanel.vue'
 import RoomListItem from '@/components/digital-twin/rooms/RoomListItem.vue'
 import RoomSensors from '@/components/digital-twin/sensors/RoomSensors.vue'
@@ -67,6 +68,7 @@ const saveThreshold = async (maxTemperature: number) => {
       editingRoom.value.id,
       maxTemperature,
     )
+    forgetThresholds(props.building.id)
     editingRoom.value.maxTemperature = maxTemperature
     editingRoom.value = null
   } catch (error) {
