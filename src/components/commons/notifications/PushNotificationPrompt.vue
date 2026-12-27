@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useWebPushNotifications } from '@/composables/commons/useWebPushNotifications.ts'
 import { useAuthStore } from '@/stores/authentication/authentication.ts'
@@ -11,6 +12,15 @@ const authStore = useAuthStore()
 
 const enable = () => subscribe(authStore.accountName ?? undefined)
 const dismiss = () => (permission.value = 'denied')
+
+// The server knows a device by the last account registered from it, and may have lost it since.
+watch(
+  () => authStore.accountId,
+  (accountId) => {
+    if (accountId && permission.value === 'granted') void enable()
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
