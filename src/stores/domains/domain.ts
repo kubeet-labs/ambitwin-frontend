@@ -153,14 +153,15 @@ export const useDomainsStore = defineStore('domains', {
       if (!response.ok) {
         // tenancy's error body is plain text (http.Error), not JSON.
         const message = await response.text().catch(() => '')
-        throw new Error(message || 'Failed to create domain')
+        const error = new Error(message || 'Failed to create domain')
+        if (response.status === 409) (error as Error & { code?: string }).code = 'NAME_TAKEN'
+        throw error
       }
 
       // Creating a domain makes the caller its business_admin in tenancy, but that only
       // reaches the mesh once re-minted into the session JWT — otherwise /twin/buildings/<newDomain> 403s.
-      await this._authStore.refreshSession()
-
-      return await response.json()
+      // The domain exists by now: a lost refresh must not read as a failed creation.
+      await this._authStore.refreshSession().catch(console.error)
     },
 
     // Self-service join for a domain whose join_policy allows it (open-via-idp); Keycloak is
@@ -174,8 +175,8 @@ export const useDomainsStore = defineStore('domains', {
 
       if (!response.ok) throw new Error(`Failed to subscribe to ${domain.name}`)
 
-      await this._authStore.refreshSession()
-      await this.fetchMemberships(true)
+      // Joined by now: a lost refresh must not read as a failed join.
+      await this._authStore.refreshSession().catch(console.error)
     },
 
     async unsubscribeFromDomain(domainName: string) {
@@ -193,8 +194,6 @@ export const useDomainsStore = defineStore('domains', {
         if (response.status === 409) (error as Error & { code?: string }).code = 'LAST_ADMIN'
         throw error
       }
-
-      await this.fetchMemberships(true)
     },
 
     // Mints one invite code per grantable role, keyed by role. QrCodeCard turns any string

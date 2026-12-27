@@ -69,6 +69,7 @@ const tableState = computed<TableState>(() =>
       :can-edit="hasEditPermission"
       :editing="columns.isEditMode.value"
       :saving="columns.isSavingPreferences.value"
+      :save-failed="columns.saveFailed.value"
       :auto-playing="isAutoPlaying"
       @edit="columns.isEditMode.value = true"
       @add-column="columns.handleAddNew"

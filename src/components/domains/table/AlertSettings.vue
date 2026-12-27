@@ -5,6 +5,7 @@ import { NotificationType } from '@/types/commons/notification.ts'
 import { METRIC_DISPLAY } from '@/utils/dashboard/metricDisplay.ts'
 import { useAuthStore } from '@/stores/authentication/authentication.ts'
 import { useNotificationStore } from '@/stores/commons/notification.ts'
+import FormMessage from '@/components/commons/forms/FormMessage.vue'
 import BaseModal from '@/components/commons/overlays/BaseModal.vue'
 import IconButton from '@/components/commons/base/IconButton.vue'
 import BaseIcon from '@/components/commons/base/BaseIcon.vue'
@@ -18,23 +19,36 @@ const { t } = useI18n()
 const authStore = useAuthStore()
 const notificationStore = useNotificationStore()
 const open = ref(false)
+const changeFailed = ref(false)
 
 const isOn = (metric: NotificationType) => notificationStore.isSubscribed(props.domainName, metric)
 const onCount = computed(() => METRICS.filter(isOn).length)
 
-const toggle = (metric: NotificationType) =>
-  notificationStore.handleNotificationSubscription(
-    authStore.accountName ?? '',
-    props.domainName,
-    metric,
-  )
+const openSettings = () => {
+  changeFailed.value = false
+  open.value = true
+}
+
+const toggle = async (metric: NotificationType) => {
+  changeFailed.value = false
+  try {
+    await notificationStore.handleNotificationSubscription(
+      authStore.accountName ?? '',
+      props.domainName,
+      metric,
+    )
+  } catch (error) {
+    console.error(error)
+    changeFailed.value = true
+  }
+}
 </script>
 
 <template>
   <IconButton
     :icon="onCount > 0 ? 'bell-ringing' : 'bell-slash'"
     :label="t('domains.administration.alerts.bell', { on: onCount, total: METRICS.length })"
-    @click="open = true"
+    @click="openSettings"
   />
   <BaseModal
     :open="open"
@@ -64,5 +78,8 @@ const toggle = (metric: NotificationType) =>
         @update:model-value="toggle(metric)"
       />
     </label>
+    <FormMessage v-if="changeFailed" class="mt-3">
+      {{ t('domains.administration.alerts.changeFailed') }}
+    </FormMessage>
   </BaseModal>
 </template>

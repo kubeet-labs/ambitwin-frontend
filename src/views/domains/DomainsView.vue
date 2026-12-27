@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { DomainToAddWithVisibilityPayload } from '@/types/domains/domain.ts'
 import { useDomainsStore } from '@/stores/domains/domain.ts'
 import AppLayout from '@/components/commons/layout/AppLayout.vue'
 import PageHeader from '@/components/commons/layout/PageHeader.vue'
@@ -16,7 +15,6 @@ const domainsStore = useDomainsStore()
 
 const query = ref('')
 const isLoading = ref(true)
-const isSubmitting = ref(false)
 const dialog = ref<'create' | 'join' | null>(null)
 
 const rows = computed(() => {
@@ -38,20 +36,7 @@ const load = async (force = false) => {
   }
 }
 
-const create = async (payload: DomainToAddWithVisibilityPayload) => {
-  isSubmitting.value = true
-  try {
-    await domainsStore.createNewDomain(payload)
-    await load(true)
-    dialog.value = null
-  } catch (error) {
-    console.error(error)
-  } finally {
-    isSubmitting.value = false
-  }
-}
-
-const joined = async () => {
+const reload = async () => {
   dialog.value = null
   await load(true)
 }
@@ -83,12 +68,7 @@ onMounted(() => load())
       <DomainsTable :rows="rows" :loading="isLoading" @changed="load(true)" />
     </section>
 
-    <CreateDomainModal
-      :open="dialog === 'create'"
-      :submitting="isSubmitting"
-      @close="dialog = null"
-      @create="create"
-    />
-    <JoinWithCodeModal :open="dialog === 'join'" @close="dialog = null" @joined="joined" />
+    <CreateDomainModal :open="dialog === 'create'" @close="dialog = null" @created="reload" />
+    <JoinWithCodeModal :open="dialog === 'join'" @close="dialog = null" @joined="reload" />
   </AppLayout>
 </template>

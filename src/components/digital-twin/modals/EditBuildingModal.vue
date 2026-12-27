@@ -7,8 +7,14 @@ import BaseModal from '@/components/commons/overlays/BaseModal.vue'
 import BaseButton from '@/components/commons/base/BaseButton.vue'
 import FormField from '@/components/commons/forms/FormField.vue'
 import TextInput from '@/components/commons/forms/TextInput.vue'
+import FormMessage from '@/components/commons/forms/FormMessage.vue'
 
-const props = defineProps<{ open: boolean; building: Building | null; saving: boolean }>()
+const props = defineProps<{
+  open: boolean
+  building: Building | null
+  saving: boolean
+  error: string | null
+}>()
 
 const emit = defineEmits<{ close: []; save: [updates: Partial<Building>] }>()
 
@@ -44,6 +50,7 @@ watch(
       <FormField v-slot="{ id }" :label="t('model.maxTemp')">
         <TextInput :id="id" v-model="form.maxTemperature" type="number" icon="thermometer-hot" />
       </FormField>
+      <FormMessage v-if="error">{{ error }}</FormMessage>
     </form>
 
     <template #footer>

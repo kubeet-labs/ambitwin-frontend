@@ -137,7 +137,13 @@ export const useBuildingsStore = defineStore('buildings', {
         throw new Error('Failed to update building geometry')
       }
       if (typeof maxTemperature === 'number') {
-        await patchThreshold(buildingTemperaturePatch(buildingId, maxTemperature))
+        try {
+          await patchThreshold(buildingTemperaturePatch(buildingId, maxTemperature))
+        } catch (cause) {
+          throw Object.assign(new Error('Failed to update threshold', { cause }), {
+            code: 'THRESHOLD_NOT_SAVED',
+          })
+        }
       }
 
       // Automatically sync the store state with the new updates

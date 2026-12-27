@@ -27,6 +27,7 @@ export function useColumnManager(
 
   const isEditMode = ref(false)
   const isSavingPreferences = ref(false)
+  const saveFailed = ref(false)
   const availableMetrics = ref<MetricContract[]>([])
   const isFetchingMetrics = ref(false)
 
@@ -50,6 +51,7 @@ export function useColumnManager(
   }
 
   watch(isEditMode, async (active) => {
+    saveFailed.value = false
     if (active) await fetchAvailableMetrics()
     else closeAllPanels()
   })
@@ -57,6 +59,7 @@ export function useColumnManager(
   watch(
     selectedBuildingId,
     async (buildingId) => {
+      saveFailed.value = false
       if (!buildingId) return
       try {
         const res = await makeRequest(`/dashboard/preferences/${buildingId}`)
@@ -145,6 +148,7 @@ export function useColumnManager(
 
   const savePreferences = async () => {
     isSavingPreferences.value = true
+    saveFailed.value = false
     try {
       if (selectedBuildingId.value) {
         const allowedColumns = localHeaders.value.map((h) => h.metricKey ?? h.key)
@@ -159,6 +163,7 @@ export function useColumnManager(
       onSaved([...localHeaders.value])
       isEditMode.value = false
     } catch (e) {
+      saveFailed.value = true
       console.error('[useColumnManager] Failed to save column preferences:', e)
     } finally {
       isSavingPreferences.value = false
@@ -208,6 +213,7 @@ export function useColumnManager(
     localHeaders,
     isEditMode,
     isSavingPreferences,
+    saveFailed,
     availableMetrics,
     metricsFailed,
     isFetchingMetrics,

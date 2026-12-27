@@ -36,6 +36,7 @@ const query = ref('')
 const collapsed = reactive<Record<string, boolean>>({})
 const isEditing = ref(false)
 const isSaving = ref(false)
+const editError = ref<string | null>(null)
 
 const groups = computed(() =>
   groupByDomain(filterBuildings(props.buildings, query.value), t('model.ungrouped')),
@@ -46,16 +47,29 @@ const canEditSelected = computed(() => canEdit(props.building?.domains ?? []))
 // A search opens every group, so a match is never hidden behind a collapsed header.
 const isOpen = (name: string) => query.value !== '' || !collapsed[name]
 
+const closeAndReload = () => {
+  isEditing.value = false
+  editError.value = null
+  buildingsStore.invalidate()
+  emit('updated')
+}
+
+// A failed save may still have renamed the building.
+const close = () => (editError.value ? closeAndReload() : (isEditing.value = false))
+
 const save = async (updates: Partial<Building>) => {
   if (!props.selectedId) return
   isSaving.value = true
+  editError.value = null
   try {
     await buildingsStore.updateBuildingConfig(props.selectedId, updates)
-    buildingsStore.invalidate()
-    emit('updated')
-    isEditing.value = false
+    closeAndReload()
   } catch (error) {
     console.error('Error while updating the building:', error)
+    editError.value =
+      (error as { code?: string }).code === 'THRESHOLD_NOT_SAVED'
+        ? t('model.editBuilding.thresholdFailed')
+        : t('model.editBuilding.saveFailed')
   } finally {
     isSaving.value = false
   }
@@ -103,7 +117,8 @@ const save = async (updates: Partial<Building>) => {
     :open="isEditing"
     :building="building"
     :saving="isSaving"
-    @close="isEditing = false"
+    :error="editError"
+    @close="close"
     @save="save"
   />
 </template>

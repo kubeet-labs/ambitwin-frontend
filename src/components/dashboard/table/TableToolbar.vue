@@ -11,6 +11,7 @@ defineProps<{
   canEdit: boolean
   editing: boolean
   saving: boolean
+  saveFailed: boolean
   autoPlaying: boolean
 }>()
 
@@ -68,6 +69,9 @@ const toggleFilter = (value: RowFilter) => (filter.value = filter.value === valu
       <span class="mx-1 hidden h-6 w-px bg-outline-variant sm:block" />
 
       <template v-if="canEdit && editing">
+        <p v-if="saveFailed" role="alert" class="text-body-sm text-error">
+          {{ t('dashboard.table.saveFailed') }}
+        </p>
         <BaseButton size="sm" icon="plus" :disabled="saving" @click="$emit('add-column')">
           {{ t('dashboard.table.addColumn') }}
         </BaseButton>

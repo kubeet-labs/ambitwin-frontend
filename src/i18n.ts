@@ -196,10 +196,12 @@ const messages = {
         airQuality: 'Air quality (indoor AQI)',
         aggregation: 'Data',
         range: 'Range',
+        simulatorFailed: 'The simulator could not be started or stopped. Try again.',
       },
       table: {
         addColumn: 'Add column',
         editColumns: 'Edit columns',
+        saveFailed: 'The columns could not be saved. Try again.',
         saving: 'Saving…',
         removeColumn: 'Remove column',
         replaceWith: 'Replace with',
@@ -265,6 +267,8 @@ const messages = {
       },
       errors: {
         lastAdmin: "You're the last admin of this domain — promote another admin before leaving.",
+        joinFailed: 'You could not join {domain}. Try again.',
+        leaveFailed: 'You could not leave {domain}. Try again.',
       },
       table: {
         title: 'Domains',
@@ -291,6 +295,7 @@ const messages = {
         selectDomainToSeeQRCode: 'Select a domain to see its Qr codes',
         alerts: {
           title: 'Alerts for {domain}',
+          changeFailed: 'The alert could not be changed. Try again.',
           bell: 'Alert settings · {on} of {total} on',
           temperature: 'Temperature alerts',
           people_count: 'People count alerts',
@@ -327,7 +332,7 @@ const messages = {
           to: 'to add it to',
         },
         invalid: 'Invalid subdomain format.',
-        alreadyPresent: 'Domain already exists.',
+        alreadyPresent: 'A domain with this name already exists.',
         visibleFromOutside: 'Visible from outside',
         visibleFromOutsideDesc: 'Allow users outside the organization to see this domain.',
         joinWithCode: 'Join with a code',
@@ -339,6 +344,7 @@ const messages = {
       },
       modal: {
         errorInvalidMain: 'Please check the domain name.',
+        createFailed: 'The domain could not be created. Try again.',
       },
       roles: {
         admin: 'Admin',
@@ -390,6 +396,8 @@ const messages = {
       editBuilding: {
         title: 'Edit building',
         name: 'Building name',
+        saveFailed: 'The building could not be saved. Try again.',
+        thresholdFailed: 'The name was saved, but the temperature limit was not. Try again.',
       },
       legend: {
         temperature: 'Temperature',
@@ -745,10 +753,12 @@ const messages = {
         airQuality: "Qualità dell'aria (AQI interno)",
         aggregation: 'Dati',
         range: 'Periodo',
+        simulatorFailed: 'Impossibile avviare o fermare il simulatore. Riprova.',
       },
       table: {
         addColumn: 'Aggiungi colonna',
         editColumns: 'Modifica colonne',
+        saveFailed: 'Impossibile salvare le colonne. Riprova.',
         saving: 'Salvataggio…',
         removeColumn: 'Rimuovi colonna',
         replaceWith: 'Sostituisci con',
@@ -815,6 +825,8 @@ const messages = {
       errors: {
         lastAdmin:
           'Sei l’ultimo amministratore di questo dominio: promuovi un altro amministratore prima di uscire.',
+        joinFailed: 'Impossibile entrare in {domain}. Riprova.',
+        leaveFailed: 'Impossibile uscire da {domain}. Riprova.',
       },
       table: {
         title: 'Domini',
@@ -841,6 +853,7 @@ const messages = {
         selectDomainToSeeQRCode: 'Seleziona un dominio per vedere i suoi Qr code',
         alerts: {
           title: 'Avvisi di {domain}',
+          changeFailed: "Impossibile modificare l'avviso. Riprova.",
           bell: 'Impostazioni avvisi · {on} di {total} attivi',
           temperature: 'Avvisi temperatura',
           people_count: 'Avvisi affollamento',
@@ -877,7 +890,7 @@ const messages = {
           to: 'per aggiungere',
         },
         invalid: 'Formato sottodominio non valido.',
-        alreadyPresent: 'Il dominio esiste gia.',
+        alreadyPresent: 'Esiste già un dominio con questo nome.',
         visibleFromOutside: "Visibile dall'esterno",
         visibleFromOutsideDesc:
           "Consenti agli utenti esterni all'organizzazione di vedere questo dominio.",
@@ -890,6 +903,7 @@ const messages = {
       },
       modal: {
         errorInvalidMain: 'Controlla il nome del dominio.',
+        createFailed: 'Impossibile creare il dominio. Riprova.',
       },
       roles: {
         admin: 'Amministratore',
@@ -941,6 +955,8 @@ const messages = {
       editBuilding: {
         title: 'Modifica edificio',
         name: 'Nome edificio',
+        saveFailed: "Impossibile salvare l'edificio. Riprova.",
+        thresholdFailed: 'Il nome è salvato, il limite di temperatura no. Riprova.',
       },
       legend: {
         temperature: 'Temperatura',

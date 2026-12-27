@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useUserPermissions } from '@/composables/authentication/useUserPermissions.ts'
+import { useBuildingsStore } from '@/stores/digital-twin/buildings.ts'
 import { getBuildingHistory } from '@/composables/dashboard/useBuildingHistory.ts'
 import {
   AGGREGATIONS,
@@ -18,6 +20,11 @@ type HistoryMetric = Parameters<typeof getBuildingHistory>[2]
 
 const { t } = useI18n()
 const buildingId = toRef(props, 'buildingId')
+const buildingsStore = useBuildingsStore()
+const { canEdit } = useUserPermissions()
+const canSimulate = computed(() =>
+  canEdit(buildingId.value ? (buildingsStore.getById(buildingId.value)?.domains ?? []) : []),
+)
 const range = ref<TimeRange>('1D')
 const aggregation = ref<Aggregation>('avg')
 
@@ -63,7 +70,7 @@ const rangeOptions = TIME_RANGES.map((value) => ({ value, label: value }))
     >
       <div class="flex flex-wrap items-center gap-3">
         <slot name="leading" />
-        <SimulatorToggle :building-id="buildingId" />
+        <SimulatorToggle v-if="canSimulate" :key="buildingId" :building-id="buildingId" />
       </div>
       <div class="flex flex-wrap items-center gap-4">
         <label class="flex items-center gap-2 text-label-header uppercase text-on-surface-variant">

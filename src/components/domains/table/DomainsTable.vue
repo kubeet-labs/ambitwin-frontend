@@ -30,26 +30,34 @@ const leaving = ref<Row | null>(null)
 // The app has no toast system, so a blocked leave explains itself inline.
 const actionError = ref<string | null>(null)
 
-const run = async (row: Row, action: () => Promise<unknown>) => {
+const run = async (row: Row, action: () => Promise<unknown>, failure: string) => {
   busyName.value = row.name
   actionError.value = null
   try {
     await action()
     emit('changed')
   } catch (error) {
-    if ((error as { code?: string })?.code === 'LAST_ADMIN') {
-      actionError.value = t('domains.errors.lastAdmin')
-    }
+    actionError.value =
+      (error as { code?: string })?.code === 'LAST_ADMIN' ? t('domains.errors.lastAdmin') : failure
     console.error(error)
   } finally {
     busyName.value = null
   }
 }
 
-const join = (row: Row) => run(row, () => domainsStore.subscribeToDomain(row))
+const join = (row: Row) =>
+  run(
+    row,
+    () => domainsStore.subscribeToDomain(row),
+    t('domains.errors.joinFailed', { domain: row.name }),
+  )
 const leave = (row: Row) => {
   leaving.value = null
-  return run(row, () => domainsStore.unsubscribeFromDomain(row.name))
+  return run(
+    row,
+    () => domainsStore.unsubscribeFromDomain(row.name),
+    t('domains.errors.leaveFailed', { domain: row.name }),
+  )
 }
 </script>
 
