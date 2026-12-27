@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 import type { DomainRow as Row } from '@/types/domains/domain.ts'
 import { useDomainsStore } from '@/stores/domains/domain.ts'
 import DomainRow from '@/components/domains/table/DomainRow.vue'
+import BaseButton from '@/components/commons/base/BaseButton.vue'
+import BaseModal from '@/components/commons/overlays/BaseModal.vue'
 import EmptyState from '@/components/commons/base/EmptyState.vue'
 import FormMessage from '@/components/commons/forms/FormMessage.vue'
 
@@ -23,11 +25,12 @@ const { t } = useI18n()
 const domainsStore = useDomainsStore()
 
 const busyName = ref<string | null>(null)
+/** The domain the person is being asked about. */
+const leaving = ref<Row | null>(null)
 // The app has no toast system, so a blocked leave explains itself inline.
 const actionError = ref<string | null>(null)
 
 const run = async (row: Row, action: () => Promise<unknown>) => {
-  if (row.isPrivate) return
   busyName.value = row.name
   actionError.value = null
   try {
@@ -44,7 +47,10 @@ const run = async (row: Row, action: () => Promise<unknown>) => {
 }
 
 const join = (row: Row) => run(row, () => domainsStore.subscribeToDomain(row))
-const leave = (row: Row) => run(row, () => domainsStore.unsubscribeFromDomain(row.name))
+const leave = (row: Row) => {
+  leaving.value = null
+  return run(row, () => domainsStore.unsubscribeFromDomain(row.name))
+}
 </script>
 
 <template>
@@ -94,11 +100,29 @@ const leave = (row: Row) => run(row, () => domainsStore.unsubscribeFromDomain(ro
               :row="row"
               :busy="busyName === row.name"
               @join="join(row)"
-              @leave="leave(row)"
+              @leave="leaving = row"
             />
           </template>
         </tbody>
       </table>
     </div>
+
+    <BaseModal
+      :open="!!leaving"
+      size="sm"
+      icon="user-minus"
+      :title="t('domains.leaveTitle', { domain: leaving?.name })"
+      @close="leaving = null"
+    >
+      <p class="text-body-md text-on-surface-variant">
+        {{ t(leaving?.isPrivate ? 'domains.leavePrivateConfirm' : 'domains.leaveConfirm') }}
+      </p>
+      <template #footer>
+        <BaseButton variant="ghost" @click="leaving = null">{{ t('commons.cancel') }}</BaseButton>
+        <BaseButton variant="danger" icon="user-minus" @click="leaving && leave(leaving)">
+          {{ t('domains.actions.leave') }}
+        </BaseButton>
+      </template>
+    </BaseModal>
   </div>
 </template>

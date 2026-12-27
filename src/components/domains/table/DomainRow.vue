@@ -49,7 +49,6 @@ const EMPTY = '—'
     </td>
     <td class="px-4 py-2.5 text-right">
       <MembershipAction
-        :is-private="row.isPrivate"
         :is-member="row.isSubscribed"
         :busy="busy"
         @join="$emit('join')"
