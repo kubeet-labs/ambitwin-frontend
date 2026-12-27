@@ -32,6 +32,13 @@ watch(
   },
   { immediate: true },
 )
+
+// An untouched limit stays out: sending it would undo one a colleague has just set.
+const submit = () => {
+  const { name, maxTemperature } = form.value
+  const shownLimit = props.building?.maxTemperature ?? DEFAULT_MAX_TEMPERATURE
+  emit('save', maxTemperature === shownLimit ? { name } : { name, maxTemperature })
+}
 </script>
 
 <template>
@@ -43,7 +50,7 @@ watch(
     :subtitle="building?.id"
     @close="emit('close')"
   >
-    <form id="edit-building" class="space-y-4" @submit.prevent="emit('save', { ...form })">
+    <form id="edit-building" class="space-y-4" @submit.prevent="submit">
       <FormField v-slot="{ id }" :label="t('model.editBuilding.name')">
         <TextInput :id="id" v-model="form.name" icon="text-t" required />
       </FormField>

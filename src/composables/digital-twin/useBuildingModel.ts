@@ -45,11 +45,8 @@ const mergeThresholdClone = (building: Building, threshold: ThresholdClone | nul
 const thresholdCache = new Map<string, { data: ThresholdClone | null; expiresAt: number }>()
 const THRESHOLD_CACHE_TTL_MS = 5 * 60 * 1000
 
-/** Test-only helper: clears the module-level threshold cache so `fetchBuildings()` re-requests
- * from scratch. Production code must not depend on this — the 5-minute TTL is the contract. */
-export const __resetThresholdCacheForTests = () => {
-  thresholdCache.clear()
-}
+/** Call after saving a building's or a room's limit: the next `fetchBuildings()` asks again. */
+export const forgetThresholds = (buildingId: string) => thresholdCache.delete(buildingId)
 
 const hydrateBuildingThresholds = async (buildings: Building[]) => {
   const now = Date.now()
