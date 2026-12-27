@@ -4,6 +4,7 @@ import type { DomainRow } from '@/types/domains/domain.ts'
 import BaseBadge from '@/components/commons/base/BaseBadge.vue'
 import BaseIcon from '@/components/commons/base/BaseIcon.vue'
 import RoleBadge from '@/components/domains/badges/RoleBadge.vue'
+import AlertSettings from '@/components/domains/table/AlertSettings.vue'
 import MembershipAction from '@/components/domains/table/MembershipAction.vue'
 
 defineProps<{ row: DomainRow; busy: boolean }>()
@@ -47,13 +48,16 @@ const EMPTY = '—'
         {{ t('domains.labels.notMember') }}
       </span>
     </td>
-    <td class="px-4 py-2.5 text-right">
-      <MembershipAction
-        :is-member="row.isSubscribed"
-        :busy="busy"
-        @join="$emit('join')"
-        @leave="$emit('leave')"
-      />
+    <td class="px-4 py-2.5">
+      <div class="flex items-center justify-end gap-1">
+        <AlertSettings v-if="row.isSubscribed" :domain-name="row.name" />
+        <MembershipAction
+          :is-member="row.isSubscribed"
+          :busy="busy"
+          @join="$emit('join')"
+          @leave="$emit('leave')"
+        />
+      </div>
     </td>
   </tr>
 </template>

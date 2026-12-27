@@ -3,15 +3,11 @@ import type { UnifiedDomainGroup } from '@/types/domains/domain.ts'
 import { canManageDomain } from '@/utils/domains/roles.ts'
 import { managedDomainGroups } from '@/utils/domains/domains.ts'
 import { useDomainsStore, useSubdomainsStore } from '@/stores/domains/domain.ts'
-import { useAuthStore } from '@/stores/authentication/authentication.ts'
-import { useNotificationStore } from '@/stores/commons/notification.ts'
 
-/** The domains the administration panel manages, with their subdomains and alert switches. */
+/** The domains the administration panel manages, with their subdomains. */
 export function useManagedDomains() {
   const domainsStore = useDomainsStore()
   const subdomainsStore = useSubdomainsStore()
-  const authStore = useAuthStore()
-  const notificationStore = useNotificationStore()
 
   const groups = ref<UnifiedDomainGroup[]>([])
   const isLoading = ref(true)
@@ -32,10 +28,7 @@ export function useManagedDomains() {
   const invalidate = (isSubdomain: boolean) =>
     isSubdomain ? subdomainsStore.invalidate() : domainsStore.invalidate()
 
-  onMounted(async () => {
-    await refresh()
-    await notificationStore.fetchAccountNotificationPreference(authStore.accountName ?? '')
-  })
+  onMounted(refresh)
 
   return { groups, isLoading, refresh, invalidate }
 }

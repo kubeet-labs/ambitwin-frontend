@@ -290,6 +290,7 @@ const messages = {
         QRCodeTitle: 'Your organization Qr Codes',
         selectDomainToSeeQRCode: 'Select a domain to see its Qr codes',
         alerts: {
+          title: 'Alerts for {domain}',
           bell: 'Alert settings · {on} of {total} on',
           temperature: 'Temperature alerts',
           people_count: 'People count alerts',
@@ -347,7 +348,7 @@ const messages = {
       },
     },
     administration: {
-      subtitle: 'Manage your domains, alert subscriptions, invites and buildings.',
+      subtitle: 'Manage your domains, invites and buildings.',
       domainsHint: 'Select a domain to see its invite codes.',
       noDomains: 'No domains to manage',
       noDomainsHint: 'Create a domain to start registering buildings.',
@@ -839,6 +840,7 @@ const messages = {
         QRCodeTitle: 'Il Qr Code della tua organizzazione',
         selectDomainToSeeQRCode: 'Seleziona un dominio per vedere i suoi Qr code',
         alerts: {
+          title: 'Avvisi di {domain}',
           bell: 'Impostazioni avvisi · {on} di {total} attivi',
           temperature: 'Avvisi temperatura',
           people_count: 'Avvisi affollamento',
@@ -897,7 +899,7 @@ const messages = {
       },
     },
     administration: {
-      subtitle: 'Gestisci domini, avvisi, inviti ed edifici.',
+      subtitle: 'Gestisci domini, inviti ed edifici.',
       domainsHint: 'Seleziona un dominio per vedere i suoi codici invito.',
       noDomains: 'Nessun dominio da gestire',
       noDomainsHint: 'Crea un dominio per iniziare a registrare edifici.',

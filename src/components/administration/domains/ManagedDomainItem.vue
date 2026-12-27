@@ -5,7 +5,6 @@ import type { UnifiedDomainGroup } from '@/types/domains/domain.ts'
 import BaseIcon from '@/components/commons/base/BaseIcon.vue'
 import IconButton from '@/components/commons/base/IconButton.vue'
 import RoleBadge from '@/components/domains/badges/RoleBadge.vue'
-import AlertSubscriptionMenu from '@/components/administration/domains/AlertSubscriptionMenu.vue'
 import SubdomainItem from '@/components/administration/domains/SubdomainItem.vue'
 
 const props = defineProps<{ group: UnifiedDomainGroup; selected: string | null }>()
@@ -52,7 +51,6 @@ const selectDomain = () => {
         </span>
       </button>
       <RoleBadge :role="group.role" size="sm" class="hidden sm:inline-flex" />
-      <AlertSubscriptionMenu :domain-name="group.name" />
       <IconButton
         v-if="group.canUpload"
         icon="upload-simple"
