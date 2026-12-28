@@ -68,7 +68,11 @@ async function submit() {
           :placeholder="t('authentication.input.emailPlaceholder')"
         />
       </FormField>
-      <FormField v-slot="{ id }" :label="t('authentication.input.password')">
+      <FormField
+        v-slot="{ id }"
+        :label="t('authentication.input.password')"
+        :hint="t('authentication.passwordRule')"
+      >
         <TextInput
           :id="id"
           v-model="password"

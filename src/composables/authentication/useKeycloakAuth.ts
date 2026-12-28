@@ -125,10 +125,11 @@ export function useKeycloakAuth() {
       body: JSON.stringify({ email, password, name }),
     })
     if (!res.ok) {
-      return {
-        ok: false,
-        error: res.status === 409 ? 'emailAlreadyRegistered' : 'authErrorGeneric',
+      const errorByStatus: Record<number, string> = {
+        409: 'emailAlreadyRegistered',
+        422: 'passwordRule',
       }
+      return { ok: false, error: errorByStatus[res.status] ?? 'authErrorGeneric' }
     }
     const authStore = useAuthStore()
     await authStore.hydrate(true)
