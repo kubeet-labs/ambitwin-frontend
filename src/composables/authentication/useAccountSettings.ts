@@ -41,7 +41,11 @@ export function useAccountSettings() {
       body: JSON.stringify({ currentPassword, newPassword }),
     })
     if (!res.ok) {
-      return { ok: false, error: res.status === 401 ? 'invalidCredentials' : 'authErrorGeneric' }
+      const errorByStatus: Record<number, string> = {
+        401: 'invalidCredentials',
+        422: 'passwordRule',
+      }
+      return { ok: false, error: errorByStatus[res.status] ?? 'authErrorGeneric' }
     }
     return { ok: true }
   }
