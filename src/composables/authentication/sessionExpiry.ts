@@ -5,13 +5,13 @@ import { useAuthStore } from '@/stores/authentication/authentication.ts'
 import { ROUTES } from '@/router/routes.ts'
 import { shouldEndSession } from '@/utils/authentication/session.ts'
 
-// One banner app-wide: the 401 handler raises it, a new session puts it away.
-const sessionExpired = ref(false)
+// One banner app-wide: the 401 handler or a failed logout raises it, a new session puts it away.
+const sessionNotice = ref<'sessionExpired' | 'logoutFailed' | null>(null)
 
 export function useSessionExpiry() {
   return {
-    sessionExpired,
-    dismiss: () => (sessionExpired.value = false),
+    sessionNotice,
+    dismiss: () => (sessionNotice.value = null),
   }
 }
 
@@ -23,7 +23,7 @@ export function startSessionExpiry(router: Router) {
     if (!shouldEndSession(path, authStore.isAuthenticated)) return
 
     authStore.clearSession()
-    sessionExpired.value = true
+    sessionNotice.value = 'sessionExpired'
     // replace: the protected page cannot be reached any more, so it has no place in history.
     void router.replace(ROUTES.home)
   })
@@ -31,7 +31,7 @@ export function startSessionExpiry(router: Router) {
   watch(
     () => authStore.isAuthenticated,
     (authed) => {
-      if (authed) sessionExpired.value = false
+      if (authed) sessionNotice.value = null
     },
   )
 }

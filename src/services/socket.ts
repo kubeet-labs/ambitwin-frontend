@@ -31,6 +31,8 @@ const scheduleReconnect = () => {
   clearTimeout(retryTimer)
   retryTimer = setTimeout(() => {
     const authStore = useAuthStore()
+    // someone who logged out meanwhile must not be signed back in by a cookie that survived
+    if (!authStore.isAuthenticated) return
     void authStore.hydrate(true).then(() => {
       if (authStore.isAuthenticated) socket.connect()
     })

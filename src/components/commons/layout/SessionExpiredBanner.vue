@@ -7,18 +7,18 @@ import BaseIcon from '@/components/commons/base/BaseIcon.vue'
 import IconButton from '@/components/commons/base/IconButton.vue'
 
 const { t } = useI18n()
-const { sessionExpired, dismiss } = useSessionExpiry()
+const { sessionNotice, dismiss } = useSessionExpiry()
 const { open } = useAuthDialog()
 </script>
 
 <template>
   <div
-    v-if="sessionExpired"
+    v-if="sessionNotice"
     role="alert"
     class="flex items-center gap-3 border-b border-outline-variant/40 bg-surface-container px-4 py-2 md:px-margin"
   >
     <BaseIcon name="warning-circle" class="text-lg text-error" />
-    <p class="flex-1 text-body-sm text-on-surface">{{ t('authentication.sessionExpired') }}</p>
+    <p class="flex-1 text-body-sm text-on-surface">{{ t(`authentication.${sessionNotice}`) }}</p>
     <BaseButton variant="ghost" size="sm" @click="open('login')">
       {{ t('authentication.login') }}
     </BaseButton>

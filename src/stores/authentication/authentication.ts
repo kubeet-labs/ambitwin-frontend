@@ -2,9 +2,10 @@ import { defineStore } from 'pinia'
 import { makeRequest } from '@/composables/commons/useApi.ts'
 import { useDomainsStore, useSubdomainsStore } from '@/stores/domains/domain.ts'
 import { useBuildingsStore } from '@/stores/digital-twin/buildings.ts'
+import { useNotificationStore } from '@/stores/commons/notification.ts'
 
 // fetch has no timeout of its own, so a hung gateway would stall the renewal loop for good.
-const REFRESH_TIMEOUT_MS = 10_000
+const GATEWAY_TIMEOUT_MS = 10_000
 
 export const useAuthStore = defineStore('authentication', {
   state: () => ({
@@ -33,7 +34,7 @@ export const useAuthStore = defineStore('authentication', {
     // lands in the gateway JWT; reports whether it worked, since only a network failure retries.
     async refreshSession(): Promise<boolean> {
       const res = await makeRequest('/gateway/refresh', 'POST', {
-        signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
+        signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
       })
       return res.ok
     },
@@ -46,11 +47,19 @@ export const useAuthStore = defineStore('authentication', {
       useDomainsStore().$reset()
       useBuildingsStore().$reset()
       useSubdomainsStore().$reset()
+      useNotificationStore().$reset()
     },
 
-    async logout() {
-      await makeRequest('/gateway/logout', 'POST')
+    // Reports whether the server ended the session: only it can delete the HttpOnly cookie.
+    async logout(): Promise<boolean> {
+      const ended = await makeRequest('/gateway/logout', 'POST', {
+        signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
+      }).then(
+        (res) => res.ok,
+        () => false,
+      )
       this.clearSession()
+      return ended
     },
 
     // Called on app startup (and after completeLogin) to re-hydrate from the cookie. force=true
