@@ -1,4 +1,3 @@
-import type { Sensor } from '@/types/digital-twin/sensor.ts'
 import { shallowRef, triggerRef, ref, watch, type Ref } from 'vue'
 import { makeRequest } from '@/composables/commons/useApi.ts'
 import { socket } from '@/services/socket'
@@ -111,76 +110,4 @@ export function getBuildingData(
   )
 
   return { data, isLoading, error }
-}
-
-export function useBuildingSensors(buildingId: Ref<string | undefined>) {
-  const sensors = shallowRef<Sensor[]>([])
-  const isLoading = ref(false)
-  const error = ref<string | null>(null)
-
-  const refresh = async () => {
-    if (!buildingId.value) {
-      sensors.value = []
-      return
-    }
-
-    isLoading.value = true
-    error.value = null
-
-    try {
-      const response = await makeRequest(`/telemetry/sensors/buildings/${buildingId.value}`)
-
-      if (!response.ok) {
-        throw new Error('Fetch failed')
-      }
-
-      const result = await response.json()
-      sensors.value = result.data || []
-    } catch (err: any) {
-      error.value = err.message
-      console.error('Room sensor fetch error:', err)
-    } finally {
-      isLoading.value = false
-    }
-  }
-
-  const sendAction = async (payload: {
-    sensorId: string
-    metric: string
-    action: string
-    arguments?: Record<string, number | string>
-  }) => {
-    if (!buildingId.value) return
-
-    const response = await makeRequest('/telemetry/executeAction', 'POST', {
-      body: JSON.stringify({
-        actionData: {
-          metric: payload.metric,
-          buildingId: buildingId.value,
-          sensorId: payload.sensorId,
-          action: payload.action,
-          arguments: payload.arguments ?? {},
-        },
-      }),
-    })
-
-    if (!response.ok) {
-      throw new Error('Failed to execute sensor action')
-    }
-  }
-
-  watch(
-    buildingId,
-    async (newId) => {
-      if (!newId) {
-        sensors.value = []
-        return
-      }
-
-      await refresh()
-    },
-    { immediate: true },
-  )
-
-  return { sensors, isLoading, error, refresh, sendAction }
 }
