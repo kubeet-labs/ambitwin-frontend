@@ -41,13 +41,12 @@ export default defineConfig(({ mode }) => {
       proxy: {
         // secure: false avoids local SSL errors; NB: no '/auth' proxy — '/auth/callback' is
         // a client-side route and proxying '/auth' would hijack the Keycloak OIDC redirect.
-        ...['/twin', '/agent', '/gateway', '/tenancy'].reduce(
-          (acc, route) => ({
-            ...acc,
-            [route]: { target, changeOrigin: true, secure: false },
-          }),
-          {},
-        ),
+        // Whole words only: the '/dashboards' page must not go to the '/dashboard' service.
+        '^/(twin|agent|gateway|tenancy|telemetry|chat|dashboard|notification)\\b': {
+          target,
+          changeOrigin: true,
+          secure: false,
+        },
         '/socket.io': {
           target,
           ws: true,

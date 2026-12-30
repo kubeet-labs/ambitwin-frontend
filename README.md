@@ -24,8 +24,7 @@ The Ambitwin web app: Vue 3, Vite, TypeScript, Three.js. The services it calls a
 git clone https://github.com/kubeet-labs/ambitwin-frontend.git
 cd ambitwin-frontend
 npm ci
-echo 'VITE_SERVER_URL=http://localhost' > .env.local   # where the backend answers
-npm run dev                                            # http://localhost:5173
+npm run dev   # http://localhost:5173, calls the backend on http://localhost
 ```
 
 The home page works without a backend. Everything after login needs one.
@@ -56,7 +55,7 @@ Set these in `.env.local`, which git ignores, or in the environment. Vite reads 
 | `VITE_SERVER_URL` | empty: same address as the page | Address of the backend the browser calls, live updates included |
 | `VITE_KEYCLOAK_URL` | `http://localhost:8090` | Keycloak, for "Continue with Google" |
 | `VITE_KEYCLOAK_REALM` | `ambitwin` | Its realm |
-| `VITE_API_TARGET` | `http://localhost` | Where the dev server's own proxy sends calls when `VITE_SERVER_URL` is empty. It covers only `/twin`, `/agent`, `/gateway`, `/tenancy` and `/socket.io` |
+| `VITE_API_TARGET` | `http://localhost` | Where the dev server's own proxy sends calls when `VITE_SERVER_URL` is empty |
 
 Everything named `VITE_*` ends up in the browser: never put a secret there.
 
@@ -121,7 +120,7 @@ nginx serves the built files. The image calls the backend at its own address, so
 
 | You see | Do |
 |---|---|
-| "Offline" on the dashboard, or empty pages after login | Set `VITE_SERVER_URL=http://localhost` in `.env.local` and restart `npm run dev` |
+| "Offline" on the dashboard, or empty pages after login | Check that a backend answers on `http://localhost`, or set `VITE_API_TARGET` to its address in `.env.local` and restart `npm run dev` |
 | `502` from the backend | A service is still starting: `cd .backend && just stack logs <service>` |
 | Playwright cannot find a browser | `npx playwright install chromium` |
 
