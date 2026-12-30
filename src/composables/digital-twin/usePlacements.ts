@@ -14,25 +14,30 @@ export function usePlacements(buildingId: Ref<string | undefined>) {
   const error = ref<string | null>(null)
 
   const refresh = async (): Promise<void> => {
-    if (!buildingId.value) {
+    const id = buildingId.value
+    isLoading.value = Boolean(id)
+    error.value = null
+    if (!id) {
       placements.value = []
       return
     }
 
-    isLoading.value = true
-    error.value = null
+    // the user may have switched building while this was in flight
+    const isCurrent = () => buildingId.value === id
     try {
-      const response = await makeRequest(`/twin/building/${buildingId.value}/placements`, 'GET', {
+      const response = await makeRequest(`/twin/building/${id}/placements`, 'GET', {
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       })
       if (!response.ok) throw new Error('Failed to load placements')
 
-      placements.value = await response.json()
+      const body = await response.json()
+      if (isCurrent()) placements.value = body
     } catch (err) {
-      error.value = err instanceof Error ? err.message : 'Failed to load placements'
+      if (isCurrent())
+        error.value = err instanceof Error ? err.message : 'Failed to load placements'
       throw err
     } finally {
-      isLoading.value = false
+      if (isCurrent()) isLoading.value = false
     }
   }
 

@@ -16,8 +16,11 @@ export function getBuildingHistory(
   const isLoading = ref(false)
   const error = ref<string | null>(null)
 
-  watchEffect(async () => {
+  watchEffect(async (onCleanup) => {
     if (!buildingId.value) return
+
+    const request = new AbortController()
+    onCleanup(() => request.abort())
 
     isLoading.value = true
     data.value = []
@@ -27,6 +30,7 @@ export function getBuildingHistory(
       const response = await makeRequest(
         `/telemetry/${apiType}/dashboard?building=${buildingId.value}&timeRange=${range.value}&aggMode=${aggMode.value}`,
         'GET',
+        { signal: request.signal },
       )
 
       if (!response.ok) {
@@ -38,10 +42,11 @@ export function getBuildingHistory(
 
       data.value = result.data || []
     } catch (err: any) {
+      if (request.signal.aborted) return
       error.value = err.message
       console.error(err)
     } finally {
-      isLoading.value = false
+      if (!request.signal.aborted) isLoading.value = false
     }
   })
 

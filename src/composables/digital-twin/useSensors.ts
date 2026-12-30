@@ -31,30 +31,29 @@ export function useSensors(buildingId: Ref<string | undefined>) {
   const error = ref<string | null>(null)
 
   const refresh = async (): Promise<void> => {
-    if (!buildingId.value) {
+    const id = buildingId.value
+    isLoading.value = Boolean(id)
+    error.value = null
+    if (!id) {
       sensors.value = []
       return
     }
 
-    isLoading.value = true
-    error.value = null
+    // the user may have switched building while this was in flight
+    const isCurrent = () => buildingId.value === id
     try {
-      const response = await makeRequest(
-        `/telemetry/sensors/buildings/${buildingId.value}`,
-        'GET',
-        {
-          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        },
-      )
+      const response = await makeRequest(`/telemetry/sensors/buildings/${id}`, 'GET', {
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      })
       if (!response.ok) throw new Error('Failed to load sensors')
 
       const body = await response.json()
-      sensors.value = body.data ?? []
+      if (isCurrent()) sensors.value = body.data ?? []
     } catch (err) {
-      error.value = err instanceof Error ? err.message : 'Failed to load sensors'
+      if (isCurrent()) error.value = err instanceof Error ? err.message : 'Failed to load sensors'
       throw err
     } finally {
-      isLoading.value = false
+      if (isCurrent()) isLoading.value = false
     }
   }
 
