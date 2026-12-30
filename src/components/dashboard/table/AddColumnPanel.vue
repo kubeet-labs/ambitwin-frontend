@@ -43,7 +43,7 @@ const labelOf = (metric: MetricContract) => {
     <FormMessage v-else-if="failed">
       <span class="flex items-center justify-between gap-3">
         {{ t('dashboard.table.metricsUnavailable') }}
-        <BaseButton size="sm" @click="emit('retry')">{{ t('dashboard.table.retry') }}</BaseButton>
+        <BaseButton size="sm" @click="emit('retry')">{{ t('commons.retry') }}</BaseButton>
       </span>
     </FormMessage>
 

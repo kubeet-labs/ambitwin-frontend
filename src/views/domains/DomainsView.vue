@@ -5,6 +5,7 @@ import { useDomainsStore } from '@/stores/domains/domain.ts'
 import AppLayout from '@/components/commons/layout/AppLayout.vue'
 import PageHeader from '@/components/commons/layout/PageHeader.vue'
 import BaseButton from '@/components/commons/base/BaseButton.vue'
+import LoadFailed from '@/components/commons/data/LoadFailed.vue'
 import SearchInput from '@/components/commons/forms/SearchInput.vue'
 import DomainsTable from '@/components/domains/table/DomainsTable.vue'
 import CreateDomainModal from '@/components/domains/modals/CreateDomainModal.vue'
@@ -15,6 +16,7 @@ const domainsStore = useDomainsStore()
 
 const query = ref('')
 const isLoading = ref(true)
+const loadFailed = ref(false)
 const dialog = ref<'create' | 'join' | null>(null)
 
 const rows = computed(() => {
@@ -26,7 +28,11 @@ const rows = computed(() => {
 const load = async (force = false) => {
   isLoading.value = true
   try {
-    await Promise.all([domainsStore.fetchAll(force), domainsStore.fetchMemberships(force)])
+    const results = await Promise.allSettled([
+      domainsStore.fetchAll(force),
+      domainsStore.fetchMemberships(force),
+    ])
+    loadFailed.value = results.some((result) => result.status === 'rejected')
     await Promise.all([
       domainsStore.fetchMemberCounts(),
       domainsStore.fetchBuildingCounts(domainsStore.unifiedDomains.map((row) => row.name)),
@@ -64,7 +70,9 @@ onMounted(() => load())
       </BaseButton>
     </PageHeader>
 
-    <section class="surface-card overflow-hidden">
+    <LoadFailed v-if="loadFailed" :message="t('domains.errors.loadFailed')" @retry="load(true)" />
+
+    <section v-if="!loadFailed || rows.length" class="surface-card overflow-hidden">
       <DomainsTable :rows="rows" :loading="isLoading" @changed="load(true)" />
     </section>
 

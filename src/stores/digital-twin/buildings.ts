@@ -60,6 +60,7 @@ export const useBuildingsStore = defineStore('buildings', {
   },
 
   actions: {
+    /** Rejects if any domain failed: the others are stored, and the next call asks again for it. */
     async fetch(memberships: DomainMembership[]): Promise<void> {
       if (this._fetchPromise) {
         return this._fetchPromise.then(() => this.fetch(memberships))
@@ -71,16 +72,15 @@ export const useBuildingsStore = defineStore('buildings', {
       this.loading = true
       this._fetchPromise = (async () => {
         try {
-          await Promise.all(
+          const results = await Promise.allSettled(
             missing.map(async (m) => {
-              try {
-                const res = await makeRequest(`/twin/buildings/${m.domainName}`)
-                this.byDomain[m.domainName] = res.ok ? await res.json() : []
-              } catch {
-                this.byDomain[m.domainName] = []
-              }
+              const res = await makeRequest(`/twin/buildings/${m.domainName}`)
+              if (!res.ok) throw new Error(`Failed to load the buildings: ${res.status}`)
+              this.byDomain[m.domainName] = await res.json()
             }),
           )
+          const failure = results.find((result) => result.status === 'rejected')
+          if (failure) throw failure.reason
         } finally {
           this.loading = false
           this._fetchPromise = null

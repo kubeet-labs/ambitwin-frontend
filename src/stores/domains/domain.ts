@@ -71,10 +71,7 @@ export const useDomainsStore = defineStore('domains', {
       this._membershipsPromise = (async () => {
         try {
           const res = await makeRequest('/tenancy/me/memberships')
-          if (!res.ok) {
-            this.memberships = []
-            return
-          }
+          if (!res.ok) throw new Error(`Failed to load the memberships: ${res.status}`)
           this.memberships = toMemberships(await res.json())
         } finally {
           this.loading = false
@@ -93,10 +90,7 @@ export const useDomainsStore = defineStore('domains', {
       this._allDomainsPromise = (async () => {
         try {
           const res = await makeRequest('/tenancy/domains')
-          if (!res.ok) {
-            this.allDomains = []
-            return
-          }
+          if (!res.ok) throw new Error(`Failed to load the domains: ${res.status}`)
           const data: Domain[] = await res.json()
           this.allDomains = Array.isArray(data) ? data : []
         } finally {
@@ -221,7 +215,6 @@ export const useDomainsStore = defineStore('domains', {
       }
 
       await this._authStore.refreshSession()
-      await this.fetchMemberships(true)
     },
 
     invalidate() {
@@ -243,6 +236,7 @@ export const useSubdomainsStore = defineStore('subdomains', {
   }),
 
   actions: {
+    /** Rejects if any domain failed: the others are stored, and the next call asks again for it. */
     async fetch(memberships: DomainMembership[]): Promise<void> {
       if (this._fetchPromise) {
         await this._fetchPromise
@@ -256,19 +250,18 @@ export const useSubdomainsStore = defineStore('subdomains', {
 
       this._fetchPromise = (async () => {
         try {
-          await Promise.allSettled(
+          const results = await Promise.allSettled(
             missing.map(async (m) => {
-              try {
-                const res = await makeRequest(
-                  `/tenancy/domains/${encodeURIComponent(m.domainName)}/subdomains`,
-                )
-                const data: { name: string }[] = res.ok ? await res.json() : []
-                this.byDomain[m.domainName] = Array.isArray(data) ? data.map((d) => d.name) : []
-              } catch {
-                this.byDomain[m.domainName] = []
-              }
+              const res = await makeRequest(
+                `/tenancy/domains/${encodeURIComponent(m.domainName)}/subdomains`,
+              )
+              if (!res.ok) throw new Error(`Failed to load the subdomains: ${res.status}`)
+              const data: { name: string }[] = await res.json()
+              this.byDomain[m.domainName] = Array.isArray(data) ? data.map((d) => d.name) : []
             }),
           )
+          const failure = results.find((result) => result.status === 'rejected')
+          if (failure) throw failure.reason
         } finally {
           this.loading = false
           this._fetchPromise = null

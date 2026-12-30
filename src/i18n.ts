@@ -32,6 +32,7 @@ const messages = {
       collapse: 'Collapse panel',
       expand: 'Expand panel',
       dismiss: 'Dismiss',
+      retry: 'Retry',
       menu: 'Menu',
       next: 'Next',
       previous: 'Previous',
@@ -213,7 +214,6 @@ const messages = {
         allMetricsDisplayed: 'Every available column is already shown',
         noOtherMetrics: 'No other column is available',
         metricsUnavailable: 'Could not load the available columns',
-        retry: 'Retry',
         headers: {
           room: 'Room',
           status: 'Status',
@@ -269,6 +269,7 @@ const messages = {
       },
       errors: {
         lastAdmin: "You're the last admin of this domain — promote another admin before leaving.",
+        loadFailed: 'Not all domains could be loaded.',
         joinFailed: 'You could not join {domain}. Try again.',
         leaveFailed: 'You could not leave {domain}. Try again.',
       },
@@ -573,6 +574,7 @@ const messages = {
       maxTemp: 'Max Temperature',
       selection: 'Select building',
       noBuildings: 'No buildings found',
+      loadFailed: 'Not all buildings could be loaded.',
       roomList: 'Rooms List',
       searchRoom: 'Search Room',
       noRooms: 'No rooms found',
@@ -614,6 +616,7 @@ const messages = {
       collapse: 'Comprimi pannello',
       expand: 'Espandi pannello',
       dismiss: 'Ignora',
+      retry: 'Riprova',
       menu: 'Menu',
       next: 'Successivo',
       previous: 'Precedente',
@@ -795,7 +798,6 @@ const messages = {
         allMetricsDisplayed: 'Tutte le colonne disponibili sono già mostrate',
         noOtherMetrics: "Nessun'altra colonna disponibile",
         metricsUnavailable: 'Impossibile caricare le colonne disponibili',
-        retry: 'Riprova',
         headers: {
           room: 'Stanza',
           status: 'Stato',
@@ -852,6 +854,7 @@ const messages = {
       errors: {
         lastAdmin:
           'Sei l’ultimo amministratore di questo dominio: promuovi un altro amministratore prima di uscire.',
+        loadFailed: 'Non è stato possibile caricare tutti i domini.',
         joinFailed: 'Impossibile entrare in {domain}. Riprova.',
         leaveFailed: 'Impossibile uscire da {domain}. Riprova.',
       },
@@ -1164,6 +1167,7 @@ const messages = {
       maxTemp: 'Temperatura Massima',
       selection: 'Seleziona edificio',
       noBuildings: 'Nessun edificio trovato',
+      loadFailed: 'Non è stato possibile caricare tutti gli edifici.',
       roomList: 'Lista Stanze',
       searchRoom: 'Cerca Stanza',
       noRooms: 'Nessuna stanza trovata',

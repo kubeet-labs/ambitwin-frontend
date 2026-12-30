@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useDashboardBuildings } from '@/composables/dashboard/useDashboardBuildings.ts'
 import { useFullscreen } from '@/composables/commons/useFullscreen.ts'
 import AppLayout from '@/components/commons/layout/AppLayout.vue'
+import LoadFailed from '@/components/commons/data/LoadFailed.vue'
 import DashboardStatusBar from '@/components/dashboard/header/DashboardStatusBar.vue'
 import ViewModeSwitch, {
   type DashboardView,
@@ -11,8 +13,9 @@ import KpiStrip from '@/components/dashboard/kpi/KpiStrip.vue'
 import TelemetryPanel from '@/components/dashboard/table/TelemetryPanel.vue'
 import ChartsPanel from '@/components/dashboard/charts/ChartsPanel.vue'
 
-const { options, selectedId, rooms, isLoading } = useDashboardBuildings()
+const { options, selectedId, rooms, isLoading, loadFailed, load } = useDashboardBuildings()
 
+const { t } = useI18n()
 const view = ref<DashboardView>('table')
 const focusArea = ref<HTMLElement | null>(null)
 const { isFullscreen, toggle: toggleFocus } = useFullscreen(focusArea)
@@ -24,11 +27,14 @@ const { isFullscreen, toggle: toggleFocus } = useFullscreen(focusArea)
       ref="focusArea"
       class="space-y-6 fullscreen:overflow-y-auto fullscreen:bg-surface-container-low fullscreen:p-6"
     >
+      <LoadFailed v-if="loadFailed" :message="t('model.loadFailed')" @retry="load" />
+
       <DashboardStatusBar
         v-model:building-id="selectedId"
         :buildings="options"
         :room-count="rooms.length"
         :is-fullscreen="isFullscreen"
+        :load-failed="loadFailed"
         @toggle-focus="toggleFocus"
       />
 

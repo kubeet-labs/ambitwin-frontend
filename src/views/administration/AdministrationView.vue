@@ -4,13 +4,14 @@ import { useI18n } from 'vue-i18n'
 import { useManagedDomains } from '@/composables/administration/useManagedDomains.ts'
 import AppLayout from '@/components/commons/layout/AppLayout.vue'
 import PageHeader from '@/components/commons/layout/PageHeader.vue'
+import LoadFailed from '@/components/commons/data/LoadFailed.vue'
 import ManagedDomainsCard from '@/components/administration/domains/ManagedDomainsCard.vue'
 import InviteQrCard from '@/components/administration/invites/InviteQrCard.vue'
 import RegisterBuildingModal from '@/components/administration/registration/RegisterBuildingModal.vue'
 import CreateDomainModal from '@/components/domains/modals/CreateDomainModal.vue'
 
 const { t } = useI18n()
-const { groups, isLoading, refresh, invalidate } = useManagedDomains()
+const { groups, isLoading, loadFailed, refresh, invalidate } = useManagedDomains()
 
 const selectedDomain = ref<string | null>(null)
 const isCreateOpen = ref(false)
@@ -33,8 +34,11 @@ const created = async (isSubdomain: boolean) => {
       :subtitle="t('administration.subtitle')"
     />
 
+    <LoadFailed v-if="loadFailed" :message="t('domains.errors.loadFailed')" @retry="refresh" />
+
     <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <ManagedDomainsCard
+        v-if="!loadFailed || groups.length"
         :groups="groups"
         :loading="isLoading"
         :selected="selectedDomain"

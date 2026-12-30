@@ -13,6 +13,7 @@ const props = defineProps<{
   buildings: SelectOption<string>[]
   roomCount: number
   isFullscreen: boolean
+  loadFailed: boolean
 }>()
 
 defineEmits<{ 'toggle-focus': [] }>()
@@ -22,7 +23,9 @@ const buildingId = defineModel<string | undefined>('buildingId')
 const { t } = useI18n()
 
 const options = computed(() =>
-  props.buildings.length ? props.buildings : [{ value: '', label: t('model.noBuildings') }],
+  props.buildings.length
+    ? props.buildings
+    : [{ value: '', label: t(props.loadFailed ? 'model.loadFailed' : 'model.noBuildings') }],
 )
 </script>
 
