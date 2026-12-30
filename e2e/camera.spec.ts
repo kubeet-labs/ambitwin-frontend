@@ -53,18 +53,18 @@ const press = (page: Page, title: string) =>
 
 async function framesAround(page: Page) {
   const canvas = page.locator('canvas')
+  await page.clock.install()
   await page.goto('/model')
   await expect(page.getByRole('button', { name: 'Top view' })).toBeVisible()
   await expect(canvas).toBeVisible()
 
+  // A screenshot takes longer than the whole glide, so the page's time moves only when told.
+  await page.clock.pauseAt(Date.now() + 60_000)
   const start = await canvas.screenshot()
   await press(page, 'Top view')
+  await page.clock.runFor(200)
   const middle = await canvas.screenshot()
-  // Well past the glide, so the end is the settled view.
-  await expect
-    .poll(async () => (await canvas.screenshot()).equals(middle), { timeout: 3000 })
-    .toBe(false)
-  await page.evaluate(() => new Promise((done) => setTimeout(done, 800)))
+  await page.clock.runFor(800)
   const end = await canvas.screenshot()
   return { start, middle, end }
 }
