@@ -11,15 +11,21 @@ export function useManagedDomains() {
 
   const groups = ref<UnifiedDomainGroup[]>([])
   const isLoading = ref(true)
+  const loadFailed = ref(false)
+
+  const managed = () => (domainsStore.memberships ?? []).filter((m) => canManageDomain(m.role))
 
   const refresh = async () => {
     isLoading.value = true
     try {
       await domainsStore.fetchMemberships()
-      const managed = (domainsStore.memberships ?? []).filter((m) => canManageDomain(m.role))
-      await subdomainsStore.fetch(managed)
-      groups.value = managedDomainGroups(managed, subdomainsStore.byDomain)
+      await subdomainsStore.fetch(managed())
+      loadFailed.value = false
+    } catch (error) {
+      loadFailed.value = true
+      console.error('Error loading the managed domains:', error)
     } finally {
+      groups.value = managedDomainGroups(managed(), subdomainsStore.byDomain)
       isLoading.value = false
     }
   }
@@ -30,5 +36,5 @@ export function useManagedDomains() {
 
   onMounted(refresh)
 
-  return { groups, isLoading, refresh, invalidate }
+  return { groups, isLoading, loadFailed, refresh, invalidate }
 }

@@ -16,6 +16,7 @@ import BuildingGroup from '@/components/digital-twin/buildings/BuildingGroup.vue
 import BuildingListItem from '@/components/digital-twin/buildings/BuildingListItem.vue'
 import FloorSelect from '@/components/digital-twin/buildings/FloorSelect.vue'
 import EditBuildingModal from '@/components/digital-twin/modals/EditBuildingModal.vue'
+import LoadFailed from '@/components/commons/data/LoadFailed.vue'
 import SearchInput from '@/components/commons/forms/SearchInput.vue'
 import EmptyState from '@/components/commons/base/EmptyState.vue'
 
@@ -23,9 +24,10 @@ const props = defineProps<{
   buildings: BuildingOption[]
   selectedId: string | null
   building: Building | null
+  loadFailed: boolean
 }>()
 
-const emit = defineEmits<{ select: [id: string]; updated: [] }>()
+const emit = defineEmits<{ select: [id: string]; updated: []; retry: [] }>()
 
 const floor = defineModel<number | null>('floor', { required: true })
 
@@ -84,8 +86,9 @@ const save = async (updates: Partial<Building>) => {
       <SearchInput v-model="query" size="sm" :placeholder="`${t('commons.search')}…`" />
     </template>
 
+    <LoadFailed v-if="loadFailed" :message="t('model.loadFailed')" @retry="emit('retry')" />
     <EmptyState
-      v-if="groups.length === 0"
+      v-else-if="groups.length === 0"
       compact
       icon="buildings"
       :title="t('model.noBuildings')"

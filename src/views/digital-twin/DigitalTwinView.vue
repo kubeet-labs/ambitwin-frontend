@@ -21,6 +21,7 @@ const {
   selectedFloor,
   explodedRoomId,
   isExploded,
+  loadFailed,
   fetchBuildings,
   setBuildingById,
   setFloor,
@@ -72,9 +73,11 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', warnOnUnload))
       :selected-id="building?.id ?? null"
       :building="building"
       :floor="selectedFloor"
+      :load-failed="loadFailed"
       @update:floor="setFloor"
       @select="selectBuilding"
       @updated="fetchBuildings"
+      @retry="fetchBuildings"
     />
 
     <div

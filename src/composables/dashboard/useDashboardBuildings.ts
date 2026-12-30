@@ -10,6 +10,7 @@ export function useDashboardBuildings() {
 
   const selectedId = ref<string>()
   const isLoading = ref(true)
+  const loadFailed = ref(false)
 
   const options = computed(() =>
     buildingsStore.all.map((building) => ({
@@ -23,17 +24,20 @@ export function useDashboardBuildings() {
     return roomsToRows(building?.rooms ?? [])
   })
 
-  onMounted(async () => {
+  const load = async () => {
     try {
       await domainsStore.fetchMemberships()
       await buildingsStore.fetch(domainsStore.memberships ?? [])
-      selectedId.value ??= options.value[0]?.value
+      loadFailed.value = false
     } catch (error) {
+      loadFailed.value = true
       console.error('Error loading dashboard buildings:', error)
     } finally {
+      selectedId.value ??= options.value[0]?.value
       isLoading.value = false
     }
-  })
+  }
+  onMounted(load)
 
-  return { options, selectedId, rooms, isLoading }
+  return { options, selectedId, rooms, isLoading, loadFailed, load }
 }

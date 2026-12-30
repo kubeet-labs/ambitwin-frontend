@@ -96,6 +96,7 @@ export function useBuildingModel() {
   const allBuildings = ref<Building[]>([])
   const selectedFloor = ref<number | null>(null)
   const building = ref<Building | null>(null)
+  const loadFailed = ref(false)
 
   watch(building, (newValue) => {
     if (newValue) {
@@ -136,27 +137,27 @@ export function useBuildingModel() {
   const fetchBuildings = async () => {
     try {
       await domainsStore.fetchMemberships()
-      if (!domainsStore.memberships) return
-
-      await buildingsStore.fetch(domainsStore.memberships)
-
-      const hydratedBuildings = await hydrateBuildingThresholds(buildingsStore.all)
-      allBuildings.value = hydratedBuildings
-
-      if (building.value) {
-        const refreshedBuilding = hydratedBuildings.find(
-          (candidate) => candidate.id === building.value?.id,
-        )
-        if (refreshedBuilding) {
-          Object.assign(building.value, refreshedBuilding)
-        }
-      }
-
-      if (!building.value && allBuildings.value.length > 0) {
-        building.value = allBuildings.value[0] ?? null
-      }
+      await buildingsStore.fetch(domainsStore.memberships ?? [])
+      loadFailed.value = false
     } catch (e) {
+      loadFailed.value = true
       console.error('Error fetching building schema:', e)
+    }
+
+    const hydratedBuildings = await hydrateBuildingThresholds(buildingsStore.all)
+    allBuildings.value = hydratedBuildings
+
+    if (building.value) {
+      const refreshedBuilding = hydratedBuildings.find(
+        (candidate) => candidate.id === building.value?.id,
+      )
+      if (refreshedBuilding) {
+        Object.assign(building.value, refreshedBuilding)
+      }
+    }
+
+    if (!building.value && allBuildings.value.length > 0) {
+      building.value = allBuildings.value[0] ?? null
     }
   }
 
@@ -186,6 +187,7 @@ export function useBuildingModel() {
     isExploded,
     visibleRooms,
     displayedBuilding,
+    loadFailed,
     fetchBuildings,
     setBuildingById,
     toggleRoom,
