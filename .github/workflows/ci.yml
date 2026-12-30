@@ -70,6 +70,34 @@ jobs:
       - name: Run Unit Tests
         run: npm run test:unit -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
+  e2e:
+    name: End-to-End Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Build
+        run: npm run build-only
+
+      - name: Run End-to-End Tests
+        run: npm run test:e2e
+
   dependency-review:
     name: Dependency Review
     runs-on: ubuntu-latest
@@ -123,7 +151,7 @@ jobs:
     name: CI Passed
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [quality, test, dependency-review, docker]
+    needs: [quality, test, e2e, dependency-review, docker]
     if: always()
     steps:
       - name: Verify every job succeeded
