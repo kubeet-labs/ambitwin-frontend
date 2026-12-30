@@ -5,7 +5,14 @@
 /// walked past. Hand-rolled on purpose: a parser library adds coverage that cannot be
 /// verified without real drawings, and this file is smaller than the lockfile churn.
 
-import { PlanError, type PlanReading, type PlanShape, type PlanWarning } from './draft.ts'
+import {
+  labelShapes,
+  PlanError,
+  type Anchor,
+  type PlanReading,
+  type PlanShape,
+  type PlanWarning,
+} from './draft.ts'
 
 interface Pair {
   code: number
@@ -116,12 +123,6 @@ const outlineOf = (entity: Entity): PlanShape | null => {
   }
 }
 
-interface Anchor {
-  x: number
-  y: number
-  text: string
-}
-
 const anchorOf = (entity: Entity): Anchor | null => {
   const raw = [...valuesOf(entity, 1), ...valuesOf(entity, 3)].join('')
   const text = plainText(raw)
@@ -178,20 +179,7 @@ export function readDxf(source: string): PlanReading {
     }
   }
 
-  // A label belongs to the tightest shape enclosing it: a room, not the sheet it sits on.
-  for (const anchor of anchors) {
-    const enclosing = shapes
-      .filter(
-        (shape) =>
-          !shape.label &&
-          anchor.x >= shape.minX &&
-          anchor.x <= shape.maxX &&
-          anchor.y >= shape.minY &&
-          anchor.y <= shape.maxY,
-      )
-      .sort((a, b) => (a.maxX - a.minX) * (a.maxY - a.minY) - (b.maxX - b.minX) * (b.maxY - b.minY))
-    if (enclosing[0]) enclosing[0].label = anchor.text
-  }
+  labelShapes(shapes, anchors)
 
   const warnings: PlanWarning[] = blocks > 0 ? [{ code: 'blocks', count: blocks }] : []
 

@@ -44,6 +44,30 @@ export class PlanError extends Error {
   }
 }
 
+/** A piece of text on the drawing, in the same units as the shapes. */
+export interface Anchor {
+  x: number
+  y: number
+  text: string
+}
+
+/** A label belongs to the tightest shape enclosing it: a room, not the sheet it sits on. */
+export function labelShapes(shapes: PlanShape[], anchors: Anchor[]): void {
+  for (const anchor of anchors) {
+    const enclosing = shapes
+      .filter(
+        (shape) =>
+          !shape.label &&
+          anchor.x >= shape.minX &&
+          anchor.x <= shape.maxX &&
+          anchor.y >= shape.minY &&
+          anchor.y <= shape.maxY,
+      )
+      .sort((a, b) => (a.maxX - a.minX) * (a.maxY - a.minY) - (b.maxX - b.minX) * (b.maxY - b.minY))
+    if (enclosing[0]) enclosing[0].label = anchor.text
+  }
+}
+
 /** What a format reader produces: geometry, plus what it had to leave behind. */
 export interface PlanReading {
   shapes: PlanShape[]

@@ -3,12 +3,6 @@ import { NoToneMapping, SRGBColorSpace } from 'three'
 import { WebGPURenderer } from 'three/webgpu'
 import type { TresRendererSetupContext } from '@tresjs/core'
 
-/** TresJS's WebGPU renderer prop has no automatic WebGL fallback, so we gate on feature
- * support ourselves and only wire the custom renderer in when the browser exposes the API. */
-export function isWebGPUSupported(nav: Navigator = navigator): boolean {
-  return 'gpu' in nav && (nav as Navigator & { gpu?: unknown }).gpu !== undefined
-}
-
 // Matches ModelView's TresCanvas `clear-color` — kept as a constant because TresCanvas only
 // auto-applies that prop to its own default renderer, not a custom one from the `renderer` factory.
 export const SCENE_CLEAR_COLOR = '#ffffff'

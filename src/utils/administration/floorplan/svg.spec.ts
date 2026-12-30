@@ -47,6 +47,18 @@ describe('readSvg', () => {
     expect(building.rooms.map((room) => room.name)).not.toContain('Ground Floor')
   })
 
+  it('gives a label to the room around it, not to the unlabelled border around both', () => {
+    const { shapes } = readSvg(
+      `<svg xmlns="http://www.w3.org/2000/svg">
+         <rect x="0" y="0" width="400" height="300"/>
+         <rect x="20" y="20" width="100" height="100"/>
+         <text x="60" y="60">Office</text>
+       </svg>`,
+    )
+
+    expect(shapes.map((shape) => shape.label)).toEqual([undefined, 'Office'])
+  })
+
   it('keeps a room that has furniture drawn inside it', () => {
     const { building } = extractSvg(
       `<svg xmlns="http://www.w3.org/2000/svg">

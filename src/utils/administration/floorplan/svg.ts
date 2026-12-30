@@ -1,6 +1,13 @@
 /// SVG floor plan reader: the first rung of the format ladder in `design/floor-plans.qd`.
 
-import { PlanError, type PlanReading, type PlanShape, type PlanWarning } from './draft.ts'
+import {
+  labelShapes,
+  PlanError,
+  type Anchor,
+  type PlanReading,
+  type PlanShape,
+  type PlanWarning,
+} from './draft.ts'
 
 /** Translation and scale accumulated from ancestor `transform` attributes. */
 interface Transform {
@@ -136,12 +143,6 @@ const cornersOf = (element: Element): Array<[number, number]> | null => {
   }
 }
 
-interface Anchor {
-  x: number
-  y: number
-  text: string
-}
-
 const parse = (source: string): Document => {
   const document = new DOMParser().parseFromString(source, 'image/svg+xml')
   const root = document.documentElement
@@ -196,20 +197,7 @@ export function readSvg(source: string): PlanReading {
 
   walk(parse(source).documentElement, IDENTITY)
 
-  // A label belongs to the tightest shape enclosing it: a room, not the sheet it sits on.
-  for (const anchor of anchors) {
-    const enclosing = shapes
-      .filter(
-        (shape) =>
-          !shape.label &&
-          anchor.x >= shape.minX &&
-          anchor.x <= shape.maxX &&
-          anchor.y >= shape.minY &&
-          anchor.y <= shape.maxY,
-      )
-      .sort((a, b) => (a.maxX - a.minX) * (a.maxY - a.minY) - (b.maxX - b.minX) * (b.maxY - b.minY))
-    if (enclosing[0]) enclosing[0].label = anchor.text
-  }
+  labelShapes(shapes, anchors)
 
   const warnings = Array.from(
     skipped,

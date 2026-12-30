@@ -5,19 +5,20 @@
 /// not a text format anyone should hand-roll. pdf.js is loaded through a dynamic import so
 /// it stays out of the main bundle: it is over a megabyte, and most sessions never open a PDF.
 
-import { PlanError, type PlanReading, type PlanShape, type PlanWarning } from './draft.ts'
+import {
+  labelShapes,
+  PlanError,
+  type Anchor,
+  type PlanReading,
+  type PlanShape,
+  type PlanWarning,
+} from './draft.ts'
 
 /**
  * pdf.js hands back a path's bounding box already resolved into page space, which is the
  * whole of what a room outline needs — no need to track the graphics-state matrix.
  */
 const PATH_BOUNDS_ARGUMENT = 2
-
-interface Anchor {
-  x: number
-  y: number
-  text: string
-}
 
 /**
  * PDF's origin is bottom-left with y pointing up, the same disagreement DXF has with the
@@ -87,20 +88,7 @@ export async function readPdf(bytes: ArrayBuffer): Promise<PlanReading> {
     anchors.push({ x: item.transform[4], y: flip(item.transform[5]), text })
   }
 
-  // A label belongs to the tightest shape enclosing it: a room, not the sheet it sits on.
-  for (const anchor of anchors) {
-    const enclosing = shapes
-      .filter(
-        (shape) =>
-          !shape.label &&
-          anchor.x >= shape.minX &&
-          anchor.x <= shape.maxX &&
-          anchor.y >= shape.minY &&
-          anchor.y <= shape.maxY,
-      )
-      .sort((a, b) => (a.maxX - a.minX) * (a.maxY - a.minY) - (b.maxX - b.minX) * (b.maxY - b.minY))
-    if (enclosing[0]) enclosing[0].label = anchor.text
-  }
+  labelShapes(shapes, anchors)
 
   await task.destroy()
   return { shapes, warnings }
