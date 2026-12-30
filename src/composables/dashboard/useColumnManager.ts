@@ -56,28 +56,35 @@ export function useColumnManager(
     else closeAllPanels()
   })
 
-  watch(
-    selectedBuildingId,
-    async (buildingId) => {
-      saveFailed.value = false
-      if (!buildingId) return
+  // Until the building's own columns are here, a save would write another building's to it.
+  const columnsReady = ref(false)
+
+  const loadColumns = async () => {
+    const buildingId = selectedBuildingId.value
+    let columns: string[] = []
+    if (buildingId) {
       try {
         const res = await makeRequest(`/dashboard/preferences/${buildingId}`)
-        if (res.ok) {
-          const body = await res.text()
-          if (body.trim() === '') throw new Error('preferences request returned an empty body')
-          const data = JSON.parse(body)
-          const cols: string[] = data.allowed_columns ?? []
-          if (cols.length > 0) {
-            localHeaders.value = cols.map(metricKeyToHeader)
-            return
-          }
-        }
+        if (res.ok) columns = (await res.json()).allowed_columns ?? []
       } catch (e) {
         console.error('[useColumnManager] Failed to fetch building preferences:', e)
       }
-      // Fallback: keep whatever the parent prop provides
-      localHeaders.value = headers.value.map(enrichHeader)
+    }
+    // the user may have switched building while this was in flight
+    if (selectedBuildingId.value !== buildingId) return
+    // Fallback: keep whatever the parent prop provides
+    localHeaders.value =
+      columns.length > 0 ? columns.map(metricKeyToHeader) : headers.value.map(enrichHeader)
+    columnsReady.value = true
+  }
+
+  watch(
+    selectedBuildingId,
+    (buildingId) => {
+      saveFailed.value = false
+      isEditMode.value = false
+      columnsReady.value = false
+      if (buildingId) void loadColumns()
     },
     { immediate: true },
   )
@@ -172,22 +179,7 @@ export function useColumnManager(
 
   const cancelEdit = async () => {
     isEditMode.value = false
-    if (selectedBuildingId.value) {
-      try {
-        const res = await makeRequest(`/dashboard/preferences/${selectedBuildingId.value}`)
-        if (res.ok) {
-          const data = await res.json()
-          const cols: string[] = data.allowed_columns ?? []
-          if (cols.length > 0) {
-            localHeaders.value = cols.map(metricKeyToHeader)
-            return
-          }
-        }
-      } catch {
-        /* ignore */
-      }
-    }
-    localHeaders.value = headers.value.map(enrichHeader)
+    await loadColumns()
   }
 
   const addableMetrics = computed(() =>
@@ -211,6 +203,7 @@ export function useColumnManager(
 
   return {
     localHeaders,
+    columnsReady,
     isEditMode,
     isSavingPreferences,
     saveFailed,

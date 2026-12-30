@@ -66,7 +66,7 @@ const tableState = computed<TableState>(() =>
     <TableToolbar
       v-model:query="query"
       v-model:filter="filter"
-      :can-edit="hasEditPermission"
+      :can-edit="hasEditPermission && columns.columnsReady.value"
       :editing="columns.isEditMode.value"
       :saving="columns.isSavingPreferences.value"
       :save-failed="columns.saveFailed.value"
