@@ -34,7 +34,7 @@ async function openAsAnna(page: Page) {
     route.fulfill({ json: { sub: 'u1', accountName: 'Anna' } }),
   )
   let sent = false
-  await page.routeWebSocket(/socket\.io/, (ws) => {
+  await page.routeWebSocket('**/socket.io/**', (ws) => {
     ws.onMessage((message) => {
       if (message !== '40') return
       ws.send('40{"sid":"s"}')
