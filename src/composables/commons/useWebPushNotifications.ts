@@ -1,6 +1,17 @@
 import { ref } from 'vue'
 import { makeRequest, readErrorMessage } from '@/composables/commons/useApi.ts'
 
+/** Stops push on this browser; the server drops the device at its next refused send. */
+export async function stopWebPush() {
+  try {
+    const registration = await navigator.serviceWorker.getRegistration()
+    const subscription = await registration?.pushManager.getSubscription()
+    await subscription?.unsubscribe()
+  } catch (error) {
+    console.error('Failed to stop push notifications', error)
+  }
+}
+
 export function useWebPushNotifications() {
   // Detects if the browser supports both Service Workers and the Push API
   const isSupported = ref('serviceWorker' in navigator && 'PushManager' in window)

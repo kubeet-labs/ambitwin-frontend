@@ -74,6 +74,8 @@ const messages = {
       welcomeBack: 'Welcome Back!',
       signInToContinue: 'Sign in to continue to Ambitwin',
       sessionExpired: 'Your session has expired. Please sign in again.',
+      logoutFailed:
+        'The server did not confirm the logout, so this browser may still be signed in. Reload the page and log out again.',
       noAccount: "Don't have an account?",
       continueWithGoogle: 'Continue with Google',
       or: 'or',
@@ -654,6 +656,8 @@ const messages = {
       welcomeBack: 'Bentornato!',
       signInToContinue: 'Accedi per continuare su Ambitwin',
       sessionExpired: 'La sessione è scaduta. Accedi di nuovo.',
+      logoutFailed:
+        "Il server non ha confermato l'uscita: questo browser potrebbe essere ancora collegato. Ricarica la pagina ed esci di nuovo.",
       noAccount: 'Non hai un account?',
       continueWithGoogle: 'Continua con Google',
       or: 'oppure',

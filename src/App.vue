@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, watch } from 'vue'
-import { socket } from '@/services/socket'
+import { socket, socketState } from '@/services/socket'
 import { useAuthStore } from '@/stores/authentication/authentication'
 import { useNotificationStore } from '@/stores/commons/notification.ts'
 import { useSessionKeepAlive } from '@/composables/authentication/useSessionKeepAlive'
@@ -33,6 +33,8 @@ watch(
   async (authed) => {
     if (!authed) {
       socket.disconnect()
+      socketState.notifications = []
+      socketState.unreadCount = 0
       return
     }
     await loadPreferences()
