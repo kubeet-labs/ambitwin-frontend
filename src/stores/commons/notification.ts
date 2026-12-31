@@ -14,8 +14,8 @@ export const useNotificationStore = defineStore('notification', {
   },
 
   actions: {
-    async fetchAccountNotificationPreference(accountName: string) {
-      const response = await makeRequest(`/notification/preferences/${accountName}`)
+    async fetchAccountNotificationPreference() {
+      const response = await makeRequest('/notification/preferences')
 
       if (!response.ok) {
         console.error(`Failed to fetch preferences: ${await readErrorMessage(response)}`)

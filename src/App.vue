@@ -13,8 +13,7 @@ const notificationStore = useNotificationStore()
 
 useSessionKeepAlive()
 
-const loadPreferences = () =>
-  notificationStore.fetchAccountNotificationPreference(authStore.accountName ?? '')
+const loadPreferences = () => notificationStore.fetchAccountNotificationPreference()
 
 // The bell filters breaches against these, so a switch flipped in another tab applies on return.
 const refreshPreferences = () => {
