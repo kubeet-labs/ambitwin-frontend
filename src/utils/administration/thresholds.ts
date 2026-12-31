@@ -30,6 +30,20 @@ export const defaultBuildingThresholds = (catalog: MetricContract[]): ThresholdV
   return thresholds
 }
 
+/** The first limit whose min is above its max; `room` is null when it is the building's own. */
+export const findInvertedLimit = (
+  building: ThresholdValues,
+  rooms: { name: string; thresholds: ThresholdValues }[],
+): { room: string | null; kind: string } | null => {
+  for (const { name, thresholds } of [{ name: null, thresholds: building }, ...rooms]) {
+    for (const kind of Object.keys(thresholds)) {
+      const { min, max } = { ...building[kind], ...thresholds[kind] }
+      if (min !== undefined && max !== undefined && min > max) return { room: name, kind }
+    }
+  }
+  return null
+}
+
 /** A copy of `values` with one end set, or removed when `value` is null. */
 export const withLimitEnd = (
   values: ThresholdValues,
