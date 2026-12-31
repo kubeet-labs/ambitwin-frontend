@@ -10,12 +10,15 @@ async function openDomains(page: Page, updateStatus = 200): Promise<unknown[]> {
     (url) => /^\/(dashboard|twin|telemetry)\//.test(url.pathname),
     (route) => route.fulfill({ json: {} }),
   )
-  await page.route('**/notification/preferences**', (route) => {
+  await page.route('**/notification/preferences', (route) => {
     if (route.request().method() === 'POST') {
       updates.push(route.request().postDataJSON())
       if (updateStatus !== 200) return route.fulfill({ status: updateStatus, json: {} })
     }
-    return route.fulfill({ json: { success: true, accountPreferences: [] } })
+    const preferences = [{ notificationType: 'temperature', isSubscribed: true }]
+    return route.fulfill({
+      json: { success: true, accountPreferences: [{ domainName: 'joined.example', preferences }] },
+    })
   })
   await page.route('**/gateway/me', (route) =>
     route.fulfill({ json: { sub: 'u1', accountName: 'Tester' } }),
@@ -52,7 +55,7 @@ test('a Member turns on an alert for their domain', async ({ page }) => {
     { accountName: 'Tester', domainName: 'joined.example', type: 'co2', enabled: true },
   ])
   await dialog.getByRole('button', { name: 'Close' }).click()
-  await expect(bell(page, 'joined.example')).toHaveAccessibleName('Alert settings · 1 of 5 on')
+  await expect(bell(page, 'joined.example')).toHaveAccessibleName('Alert settings · 2 of 5 on')
 })
 
 test('an alert that was not saved stays off, with a message', async ({ page }) => {

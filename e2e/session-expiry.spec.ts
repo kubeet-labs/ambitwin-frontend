@@ -20,7 +20,7 @@ async function stubExpiredBackend(page: Page) {
     (r) => json(r, []),
   )
   await page.route('**/telemetry/**', (r) => json(r, { data: [] }))
-  await page.route('**/notification/preferences/*', (r) => json(r, { accountPreferences: [] }))
+  await page.route('**/notification/preferences', (r) => json(r, { accountPreferences: [] }))
   await page.route('**/tenancy/me/memberships', (r) =>
     json(r, [{ domain: 'eng', role: 'business_admin' }]),
   )
