@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { PlanError, type ExtractionResult } from '@/utils/administration/floorplan/draft.ts'
 import { extractPlans, type PlanUpload } from '@/utils/administration/floorplan/index.ts'
 import { useBuildingDraft } from '@/composables/administration/useBuildingDraft.ts'
+import { findInvertedLimit } from '@/utils/administration/thresholds.ts'
+import { METRIC_I18N_KEY } from '@/utils/dashboard/metrics.ts'
 import BaseModal from '@/components/commons/overlays/BaseModal.vue'
 import BaseButton from '@/components/commons/base/BaseButton.vue'
 import BaseIcon from '@/components/commons/base/BaseIcon.vue'
@@ -40,7 +42,15 @@ const unitsPerMetre = ref(1)
 const planWarnings = ref<ExtractionResult['warnings']>([])
 const dialog = ref<'plans' | 'preview' | null>(null)
 
-const canSave = computed(() => hasData.value && !isSubmitting.value)
+const limitError = computed(() => {
+  const inverted = draft.value && findInvertedLimit(draft.value.thresholds, draft.value.rooms)
+  if (!inverted) return null
+  return t('model.register.limitInverted', {
+    place: inverted.room ?? t('model.register.wholeBuilding'),
+    metric: t(METRIC_I18N_KEY[inverted.kind] ?? inverted.kind),
+  })
+})
+const canSave = computed(() => hasData.value && !isSubmitting.value && !limitError.value)
 
 const reset = () => {
   error.value = null
@@ -184,6 +194,7 @@ const save = async () => {
     </div>
 
     <template #footer>
+      <FormMessage v-if="limitError" class="mr-auto">{{ limitError }}</FormMessage>
       <BaseButton variant="ghost" @click="close">{{ t('commons.cancel') }}</BaseButton>
       <BaseButton
         variant="primary"

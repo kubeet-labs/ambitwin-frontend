@@ -82,6 +82,20 @@ test('the building and its thresholds leave in one request', async ({ page }) =>
   expect(requests.others).toEqual([])
 })
 
+test('a min above its max is named and cannot be saved', async ({ page }) => {
+  await openForm(page, 'ready')
+  const buildingMin = form(page).getByLabel('Temperature min').first()
+
+  // room 1.01 leaves its min empty, so it takes the building's 18
+  await form(page).getByLabel('Temperature max').nth(1).fill('15')
+  await expect(form(page).getByRole('alert')).toContainText('1.01, Temperature')
+  await expect(save(page)).toBeDisabled()
+
+  await buildingMin.fill('10')
+  await expect(form(page).getByRole('alert')).toBeHidden()
+  await expect(save(page)).toBeEnabled()
+})
+
 test('a building still in preparation cannot be sent twice', async ({ page }) => {
   await page.clock.install()
   const requests = await openForm(page, 'pending')
