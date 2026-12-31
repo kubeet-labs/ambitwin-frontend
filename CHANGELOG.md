@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.6.1](https://github.com/kubeet-labs/ambitwin-frontend/compare/v0.6.0...v0.6.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* ask again for a list that failed to load ([#53](https://github.com/kubeet-labs/ambitwin-frontend/issues/53)) ([f2c5a5d](https://github.com/kubeet-labs/ambitwin-frontend/commit/f2c5a5d9e9f0705dbc9aee9b742537e7ccf4ea48))
+* compress the app and send security headers ([#54](https://github.com/kubeet-labs/ambitwin-frontend/issues/54)) ([52e3759](https://github.com/kubeet-labs/ambitwin-frontend/commit/52e37592101011a78b6e9d019e0c0edb3bc6eba6))
+* create one invite code on request and let it be copied ([#42](https://github.com/kubeet-labs/ambitwin-frontend/issues/42)) ([5aa6559](https://github.com/kubeet-labs/ambitwin-frontend/commit/5aa6559b9714b1422cfb8333116d3e3f605f64f4))
+* explain the password rule when a password is refused ([#50](https://github.com/kubeet-labs/ambitwin-frontend/issues/50)) ([0b4f029](https://github.com/kubeet-labs/ambitwin-frontend/commit/0b4f029a2bd65196a4be8948c44d999f00f787aa))
+* ignore the late answer of a building no longer on screen ([#52](https://github.com/kubeet-labs/ambitwin-frontend/issues/52)) ([35d5f46](https://github.com/kubeet-labs/ambitwin-frontend/commit/35d5f468840194b783bded08d5d5d05d97f07418))
+* keep a temperature limit after it is saved ([#41](https://github.com/kubeet-labs/ambitwin-frontend/issues/41)) ([07b72de](https://github.com/kubeet-labs/ambitwin-frontend/commit/07b72debdfd70a2add16283b968b50ddcfb6f59c))
+* leave a gap in charts where a reading is missing ([#31](https://github.com/kubeet-labs/ambitwin-frontend/issues/31)) ([13eba37](https://github.com/kubeet-labs/ambitwin-frontend/commit/13eba374a80502d59f080c50c20e9c00d6aa74ad))
+* leave nothing of the last person after a logout ([#51](https://github.com/kubeet-labs/ambitwin-frontend/issues/51)) ([3bd6fda](https://github.com/kubeet-labs/ambitwin-frontend/commit/3bd6fda5c24c03bda2a8cf0cf771f3df2d934d39))
+* let every member choose their alerts from the Domains page ([#38](https://github.com/kubeet-labs/ambitwin-frontend/issues/38)) ([2b36d82](https://github.com/kubeet-labs/ambitwin-frontend/commit/2b36d828b4f6ce0d42fbd920854f92e10c41cb5a))
+* let members leave private domains and confirm before leaving ([#35](https://github.com/kubeet-labs/ambitwin-frontend/issues/35)) ([6e572b8](https://github.com/kubeet-labs/ambitwin-frontend/commit/6e572b848fca304f2d85e04221011597f4686f77))
+* proxy every service in the dev server ([#57](https://github.com/kubeet-labs/ambitwin-frontend/issues/57)) ([ba2ae1d](https://github.com/kubeet-labs/ambitwin-frontend/commit/ba2ae1df78da9b10c6e4cacab89d747450c7617d))
+* read the alert preferences without the account name ([#59](https://github.com/kubeet-labs/ambitwin-frontend/issues/59)) ([9544870](https://github.com/kubeet-labs/ambitwin-frontend/commit/9544870f9ead36808e067898cccdeb4d24f91dc6))
+* refuse a limit whose min is above its max before registering ([#58](https://github.com/kubeet-labs/ambitwin-frontend/issues/58)) ([30dc665](https://github.com/kubeet-labs/ambitwin-frontend/commit/30dc665366d24ece58bc4fdc7542959ce02b93b9))
+* register a building and its thresholds in one request ([#37](https://github.com/kubeet-labs/ambitwin-frontend/issues/37)) ([22aee59](https://github.com/kubeet-labs/ambitwin-frontend/commit/22aee59963fe49d77c22df045d7efbb4abf47b44))
+* register the push device again at every sign-in ([#39](https://github.com/kubeet-labs/ambitwin-frontend/issues/39)) ([6fe979e](https://github.com/kubeet-labs/ambitwin-frontend/commit/6fe979ec773e46c87ae275ad49cedcbbd2b29695))
+* ship the Inter font in the production build ([#33](https://github.com/kubeet-labs/ambitwin-frontend/issues/33)) ([66ccb43](https://github.com/kubeet-labs/ambitwin-frontend/commit/66ccb43366d6842acd8fcb4f95311c24c8c31e61))
+* show a message when an action fails ([#40](https://github.com/kubeet-labs/ambitwin-frontend/issues/40)) ([3b0b52b](https://github.com/kubeet-labs/ambitwin-frontend/commit/3b0b52b8490b1750a183724f6cc8a585fdd5627b))
+* show the remaining English texts in Italian ([#43](https://github.com/kubeet-labs/ambitwin-frontend/issues/43)) ([e23f476](https://github.com/kubeet-labs/ambitwin-frontend/commit/e23f476fe69b503074e91be5b9ecf3a32c16f224))
+* show the room when focusing on it ([#34](https://github.com/kubeet-labs/ambitwin-frontend/issues/34)) ([c458851](https://github.com/kubeet-labs/ambitwin-frontend/commit/c4588510d64601d6a92decedadc453aa675e157a))
+
 ## [0.6.0](https://github.com/kubeet-labs/ambitwin-frontend/compare/v0.5.1...v0.6.0) (2026-12-23)
 
 
