@@ -38,9 +38,6 @@ export function useSensorDraft(buildingId: Ref<string | undefined>) {
   // Placements telemetry already accepted sensors for, but twin has not stored yet. Kept apart
   // from the draft so a retry never creates the same sensor twice or deletes an id already gone.
   const unsentPlacements = ref<PlacementBatch>({ upsert: [], delete: [] })
-  const hasUnsentPlacements = computed(
-    () => unsentPlacements.value.upsert.length > 0 || unsentPlacements.value.delete.length > 0,
-  )
 
   /** Both lists fetched without error, so a sensor missing a position really has none. */
   const isLoaded = computed(
@@ -51,8 +48,13 @@ export function useSensorDraft(buildingId: Ref<string | undefined>) {
       !placementList.error.value,
   )
 
-  const changes = computed(() => changeCount(draft.value))
-  const hasChanges = computed(() => changes.value > 0 || hasUnsentPlacements.value)
+  const changes = computed(
+    () =>
+      changeCount(draft.value) +
+      unsentPlacements.value.upsert.length +
+      unsentPlacements.value.delete.length,
+  )
+  const hasChanges = computed(() => changes.value > 0)
 
   const add = (sensor: NewSensorDraft) => {
     draft.value = addSensor(draft.value, sensor)
