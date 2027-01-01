@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/kubeet-labs/ambitwin-frontend/compare/v0.6.1...v0.7.0) (2027-01-01)
+
+
+### Features
+
+* ask for confirmation in the app's own window ([#63](https://github.com/kubeet-labs/ambitwin-frontend/issues/63)) ([2cb8880](https://github.com/kubeet-labs/ambitwin-frontend/commit/2cb88807b3d38e183b43da7f68ee7f3e3cf7bc68))
+
+
+### Bug Fixes
+
+* count a sensor position as unsaved until it is stored ([#61](https://github.com/kubeet-labs/ambitwin-frontend/issues/61)) ([c14f3c8](https://github.com/kubeet-labs/ambitwin-frontend/commit/c14f3c8d6ebd2a022e61a59f37083f657408eca1))
+
 ## [0.6.1](https://github.com/kubeet-labs/ambitwin-frontend/compare/v0.6.0...v0.6.1) (2026-12-31)
 
 
