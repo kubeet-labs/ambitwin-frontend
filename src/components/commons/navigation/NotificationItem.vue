@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { NotificationListItem as Notification } from '@/types/commons/notification.ts'
-import { SEVERITY_TONE } from '@/utils/commons/notification.ts'
+import type { Notification } from '@/types/commons/notification.ts'
+import { SEVERITY_TONE, alertTime } from '@/utils/commons/notification.ts'
 import StatusDot from '@/components/commons/base/StatusDot.vue'
 
 const props = defineProps<{ notification: Notification }>()
 
-const { locale } = useI18n()
-const time = computed(() =>
-  new Date(props.notification.timestamp).toLocaleTimeString(locale.value, {
-    hour: '2-digit',
-    minute: '2-digit',
-  }),
-)
+const { t, locale } = useI18n()
+const time = computed(() => {
+  const { since, timestamp } = props.notification
+  const last = alertTime(timestamp, locale.value)
+  if (!since || since === timestamp) return last
+  return t('notifications.dropdown.ongoing', { since: alertTime(since, locale.value), last })
+})
 </script>
 
 <template>

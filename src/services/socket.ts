@@ -2,14 +2,10 @@ import { io, type Socket } from 'socket.io-client'
 import { reactive } from 'vue'
 import { useAuthStore } from '@/stores/authentication/authentication'
 import type { ClientToServerEvents, ServerToClientEvents } from '@/types/commons/socket.ts'
-import type { NotificationListItem as Notification } from '@/types/commons/notification.ts'
 import { useNotificationStore } from '@/stores/commons/notification.ts'
-import { isVisible, toListItem } from '@/utils/commons/notification.ts'
 
 export const socketState = reactive({
   connected: false,
-  notifications: [] as Notification[],
-  unreadCount: 0,
 })
 
 const URL = import.meta.env.VITE_SERVER_URL || ''
@@ -22,6 +18,8 @@ export const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(URL
 
 socket.on('connect', () => {
   socketState.connected = true
+  // at every connection, so alerts sent while it was down are not lost
+  void useNotificationStore().loadAlerts()
 })
 
 const RECONNECT_DELAY_MS = 3000
@@ -50,8 +48,5 @@ socket.on('connect_error', (error) => {
 })
 
 socket.on('notification', (data) => {
-  if (!isVisible(data, useNotificationStore().notificationPreferences)) return
-  socketState.notifications.unshift(toListItem(data))
-  if (socketState.notifications.length > 100) socketState.notifications.length = 100
-  socketState.unreadCount++
+  useNotificationStore().receiveAlert(data)
 })

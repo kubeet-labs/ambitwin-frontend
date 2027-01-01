@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { socketState } from '@/services/socket'
+import { useNotificationStore } from '@/stores/commons/notification.ts'
 import PopoverMenu from '@/components/commons/overlays/PopoverMenu.vue'
 import IconButton from '@/components/commons/base/IconButton.vue'
 import EmptyState from '@/components/commons/base/EmptyState.vue'
@@ -9,11 +10,16 @@ import StatusDot from '@/components/commons/base/StatusDot.vue'
 import NotificationItem from '@/components/commons/navigation/NotificationItem.vue'
 
 const { t } = useI18n()
+const notificationStore = useNotificationStore()
 const open = ref(false)
 
-watch(open, (isOpen) => {
-  if (isOpen) socketState.unreadCount = 0
-})
+// also what arrives while the bell is open
+watch(
+  () => open.value && notificationStore.unreadCount > 0,
+  (hasNewOnScreen) => {
+    if (hasNewOnScreen) void notificationStore.markAlertsSeen()
+  },
+)
 </script>
 
 <template>
@@ -26,10 +32,10 @@ watch(open, (isOpen) => {
         @click="toggle"
       >
         <span
-          v-if="socketState.unreadCount > 0"
+          v-if="notificationStore.unreadCount > 0"
           class="absolute -right-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-error px-1 text-[10px] font-bold leading-4 text-on-error ring-2 ring-surface-container-lowest"
         >
-          {{ socketState.unreadCount > 9 ? '9+' : socketState.unreadCount }}
+          {{ notificationStore.unreadCount > 9 ? '9+' : notificationStore.unreadCount }}
         </span>
       </IconButton>
     </template>
@@ -51,13 +57,13 @@ watch(open, (isOpen) => {
 
     <div class="max-h-96 space-y-0.5 overflow-y-auto">
       <EmptyState
-        v-if="socketState.notifications.length === 0"
+        v-if="notificationStore.alerts.length === 0"
         compact
         icon="bell-slash"
         :title="t('notifications.dropdown.empty')"
       />
       <NotificationItem
-        v-for="notification in socketState.notifications"
+        v-for="notification in notificationStore.alerts"
         :key="notification.id"
         :notification="notification"
       />
