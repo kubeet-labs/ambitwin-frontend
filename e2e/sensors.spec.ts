@@ -206,6 +206,33 @@ test('mounts a router added to a room on that room ceiling', async ({ page }) =>
   expect(saved.placements).toEqual([{ sensorId: 'srv-0', position: ROOM_CEILING_MOUNT }])
 })
 
+test('counts a position that was not stored as unsaved, until a retry stores it', async ({
+  page,
+}) => {
+  const saved = await stubBackend(page)
+  let isTwinDown = true
+  await page.route(`**/twin/building/${BUILDING}/placements`, (route) =>
+    isTwinDown && route.request().method() === 'PUT'
+      ? route.fulfill({ status: 500 })
+      : route.fallback(),
+  )
+  await page.goto('/model')
+
+  await dismissAlertsPrompt(page)
+  await editSensors(page).click()
+  await roomCard(page).click()
+  await addToRoom(page, 'Lab router', 'Router', 'Lab')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText('Save failed, try again')).toBeVisible()
+  await expect(page.getByText('1 unsaved change')).toBeVisible()
+
+  isTwinDown = false
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText('No unsaved changes')).toBeVisible()
+  expect(saved.sensors).toHaveLength(1)
+  expect(saved.placements).toEqual([{ sensorId: 'srv-0', position: ROOM_CEILING_MOUNT }])
+})
+
 test('drafts a ceiling position for a saved router that has only a room', async ({ page }) => {
   const saved = await stubBackend(page)
   saved.sensors.push({
