@@ -7,6 +7,7 @@ import { useSessionKeepAlive } from '@/composables/authentication/useSessionKeep
 import PushNotificationPrompt from '@/components/commons/notifications/PushNotificationPrompt.vue'
 import ChatWidget from '@/components/commons/chat/ChatWidget.vue'
 import AuthDialogs from '@/components/commons/account/AuthDialogs.vue'
+import ConfirmDialog from '@/components/commons/overlays/ConfirmDialog.vue'
 
 const authStore = useAuthStore()
 const notificationStore = useNotificationStore()
@@ -53,4 +54,5 @@ onUnmounted(() => {
   <AuthDialogs />
   <PushNotificationPrompt />
   <ChatWidget />
+  <ConfirmDialog />
 </template>

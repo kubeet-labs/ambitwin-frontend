@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuth } from '@/composables/authentication/useAuth.ts'
+import { askConfirmation } from '@/composables/commons/confirmation.ts'
 import { useChatSessions } from '@/composables/commons/useChatSessions.ts'
 import BaseIcon from '@/components/commons/base/BaseIcon.vue'
 import ChatHeader from '@/components/commons/chat/ChatHeader.vue'
@@ -52,9 +53,13 @@ const rename = async () => {
 }
 
 const remove = async () => {
-  if (sessions.activeConversation.value && window.confirm(t('chat.deleteConfirm'))) {
-    await sessions.deleteConversation()
-  }
+  if (!sessions.activeConversation.value) return
+  const isSure = await askConfirmation({
+    icon: 'trash',
+    title: t('chat.deleteConfirm'),
+    action: t('chat.deleteChat'),
+  })
+  if (isSure) await sessions.deleteConversation()
 }
 </script>
 

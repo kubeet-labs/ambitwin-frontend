@@ -255,6 +255,94 @@ test('drafts a ceiling position for a saved router that has only a room', async 
   expect(saved.placements).toEqual([{ sensorId: 'old-router', position: ROOM_CEILING_MOUNT }])
 })
 
+/** Opens the editor with one sensor drafted, so leaving it has something to lose. */
+async function draftSensor(page: Page) {
+  await page.goto('/model')
+  await dismissAlertsPrompt(page)
+  await editSensors(page).click()
+  await roomCard(page).click()
+  await addToRoom(page, 'Lab thermostat')
+  await expect(page.getByText('1 unsaved change')).toBeVisible()
+}
+const question = (page: Page, name: string) => page.getByRole('dialog', { name })
+const DISCARD = 'Discard your unsaved sensor changes?'
+const LEAVE = 'You have unsaved sensor changes. Leave anyway?'
+
+test('asks before discarding, and keeps the draft on Cancel', async ({ page }) => {
+  await draftSensor(page)
+  const discard = page.getByRole('button', { name: 'Discard' })
+
+  await discard.click()
+  await question(page, DISCARD).getByRole('button', { name: 'Cancel' }).click()
+  await expect(question(page, DISCARD)).toBeHidden()
+  await expect(page.getByText('1 unsaved change')).toBeVisible()
+  await expect(discard).toBeFocused()
+
+  await discard.click()
+  await question(page, DISCARD).getByRole('button', { name: 'Discard' }).click()
+  await expect(page.getByText('No unsaved changes')).toBeVisible()
+})
+
+test('asks before turning sensor editing off with unsaved changes', async ({ page }) => {
+  await draftSensor(page)
+
+  await editSensors(page).click()
+  await page.keyboard.press('Escape')
+  await expect(question(page, DISCARD)).toBeHidden()
+  await expect(page.getByText('1 unsaved change')).toBeVisible()
+
+  await editSensors(page).click()
+  await question(page, DISCARD).getByRole('button', { name: 'Discard' }).click()
+  await expect(page.getByRole('button', { name: 'Save' })).toBeHidden()
+})
+
+test('keys pressed in the question do not reach the sensor being placed', async ({ page }) => {
+  await draftSensor(page)
+  await page.getByRole('button', { name: 'Add sensor', exact: true }).click()
+  await page.getByLabel('Sensor name').last().fill('Yard thermostat')
+  await page.getByRole('button', { name: 'Thermostat', exact: true }).last().click()
+  await page.getByRole('radio', { name: 'At a point' }).click()
+  await page.getByRole('button', { name: 'Place' }).click()
+  await expect(page.getByText(/Click in the scene to place/)).toBeVisible()
+
+  await page.getByRole('button', { name: 'Discard' }).click()
+  await expect(question(page, DISCARD)).toBeFocused()
+  await page.keyboard.press('Escape')
+
+  await expect(question(page, DISCARD)).toBeHidden()
+  await expect(page.getByText(/Click in the scene to place/)).toBeVisible()
+})
+
+test('asks before leaving the page with unsaved changes', async ({ page }) => {
+  await draftSensor(page)
+  const domains = page.getByRole('link', { name: 'Domains' }).first()
+
+  await domains.click()
+  await question(page, LEAVE).getByRole('button', { name: 'Cancel' }).click()
+  await expect(page).toHaveURL(/\/model$/)
+  await expect(page.getByText('1 unsaved change')).toBeVisible()
+
+  await domains.click()
+  await question(page, LEAVE).getByRole('button', { name: 'Leave' }).click()
+  await expect(page).toHaveURL(/\/domains$/)
+})
+
+test('asks before opening another building with unsaved changes', async ({ page }) => {
+  await page.route(`**/twin/buildings/${DOMAIN}`, (route) =>
+    route.fulfill({ json: [building, { ...building, id: 'bldg-2', name: 'Library' }] }),
+  )
+  await draftSensor(page)
+  const library = page.getByRole('button', { name: 'Library' })
+
+  await library.click()
+  await question(page, LEAVE).getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.getByText('1 unsaved change')).toBeVisible()
+
+  await library.click()
+  await question(page, LEAVE).getByRole('button', { name: 'Leave' }).click()
+  await expect(page.getByRole('button', { name: 'Save' })).toBeHidden()
+})
+
 test('relabels the area of a saved router and refuses one already covered', async ({ page }) => {
   const saved = await stubBackend(page)
   const router = (sensorId: string, area: string) => ({

@@ -473,6 +473,7 @@ const messages = {
         saveFailed: 'Save failed, try again',
         discardConfirm: 'Discard your unsaved sensor changes?',
         leaveConfirm: 'You have unsaved sensor changes. Leave anyway?',
+        leave: 'Leave',
       },
       controls: {
         toolbar: 'Scene controls',
@@ -1061,10 +1062,11 @@ const messages = {
           'Nessuna modifica non salvata | 1 modifica non salvata | {count} modifiche non salvate',
         save: 'Salva',
         saving: 'Salvataggio…',
-        discard: 'Annulla',
+        discard: 'Scarta',
         saveFailed: 'Salvataggio non riuscito, riprova',
-        discardConfirm: 'Annullare le modifiche ai sensori non salvate?',
+        discardConfirm: 'Scartare le modifiche ai sensori non salvate?',
         leaveConfirm: 'Hai modifiche ai sensori non salvate. Uscire comunque?',
+        leave: 'Esci',
       },
       controls: {
         toolbar: 'Controlli scena',

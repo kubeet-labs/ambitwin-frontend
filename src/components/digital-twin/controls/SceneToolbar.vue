@@ -21,9 +21,6 @@ const { t } = useI18n()
 const { currentMode, changeMode } = useModes()
 const { current: renderStyle, setStyle } = useRenderStyle()
 const { isEditing, userCanEdit, setEditing, isAddPanelOpen } = useSensorEditor()
-
-const toggleSensorEditing = () =>
-  setEditing(!isEditing.value, () => window.confirm(t('model.sensors.discardConfirm')))
 </script>
 
 <template>
@@ -98,7 +95,7 @@ const toggleSensorEditing = () =>
         icon="broadcast"
         :label="t('model.controls.buttons.editSensors')"
         :active="isEditing"
-        @click="toggleSensorEditing"
+        @click="setEditing(!isEditing)"
       />
       <IconButton
         v-if="isEditing"

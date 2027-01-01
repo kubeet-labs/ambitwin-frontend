@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { askConfirmation } from '@/composables/commons/confirmation.ts'
 import { useBuildingModel } from '@/composables/digital-twin/useBuildingModel.ts'
 import { provideSensorEditor } from '@/composables/digital-twin/useSensorEditor.ts'
 import AppLayout from '@/components/commons/layout/AppLayout.vue'
@@ -35,11 +36,12 @@ const onExplode = (state: ExplodeState) => {
 
 const { t } = useI18n()
 const sensorEditor = provideSensorEditor(building, visibleRooms)
-const confirmLeave = () =>
-  !sensorEditor.hasChanges.value || window.confirm(t('model.sensors.leaveConfirm'))
+const confirmLeave = async () =>
+  !sensorEditor.hasChanges.value ||
+  askConfirmation({ title: t('model.sensors.leaveConfirm'), action: t('model.sensors.leave') })
 
-const selectBuilding = (id: string) => {
-  if (confirmLeave()) setBuildingById(id)
+const selectBuilding = async (id: string) => {
+  if (await confirmLeave()) setBuildingById(id)
 }
 
 onBeforeRouteLeave(confirmLeave)
