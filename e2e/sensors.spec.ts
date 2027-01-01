@@ -31,7 +31,7 @@ const devices = {
     {
       kind: 'router',
       label: 'Router',
-      metrics: ['total_device_count', 'ratio_device_count', 'estimated_occupancy'],
+      metrics: ['total_device_count', 'ratio_device_count'],
     },
     { kind: 'temperature', label: 'Thermostat', metrics: ['temperature'] },
   ],

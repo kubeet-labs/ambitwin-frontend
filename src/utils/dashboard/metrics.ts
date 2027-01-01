@@ -11,7 +11,6 @@ export const METRIC_I18N_KEY: Record<string, string> = {
   humidity: 'dashboard.table.headers.humidity',
   total_device_count: 'dashboard.table.headers.connectedDevices',
   ratio_device_count: 'dashboard.table.headers.estimatedPeople',
-  estimated_occupancy: 'dashboard.table.headers.estimatedOccupancy',
   status: 'dashboard.table.headers.status',
 }
 
