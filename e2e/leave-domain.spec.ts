@@ -63,6 +63,19 @@ test('refusing the question keeps the membership', async ({ page }) => {
   expect(left).toEqual([])
 })
 
+test('going back closes the question', async ({ page }) => {
+  await openDomains(page)
+  await page.getByRole('link', { name: 'Administrator Panel' }).first().click()
+  await page.getByRole('link', { name: 'Domains' }).first().click()
+  await leaveButton(page, 'public.example').click()
+  await expect(page.getByRole('dialog', { name: 'Leave public.example?' })).toBeVisible()
+
+  await page.goBack()
+
+  await expect(page).toHaveURL(/admin-panel$/)
+  await expect(page.getByRole('dialog', { name: 'Leave public.example?' })).toBeHidden()
+})
+
 test('a leave tenancy refuses says so and keeps the membership', async ({ page }) => {
   await openDomains(page)
   await page.route('**/tenancy/domains/*/members/u1', (route) =>

@@ -59,7 +59,7 @@ watch(
           tabindex="-1"
           class="surface-card flex max-h-[90vh] w-full flex-col overflow-hidden rounded-3xl shadow-lift outline-none"
           :class="WIDTH[size]"
-          @keydown="onKeyDown"
+          @keydown.stop="onKeyDown"
         >
           <header class="flex items-start gap-3 px-6 pb-2 pt-6">
             <span

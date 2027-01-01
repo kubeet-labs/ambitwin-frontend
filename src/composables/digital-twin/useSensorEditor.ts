@@ -1,8 +1,10 @@
 import { computed, inject, provide, ref, watch } from 'vue'
 import type { InjectionKey, Ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import { useSensorDraft } from './useSensorDraft.ts'
 import { useUserPermissions } from '@/composables/authentication/useUserPermissions.ts'
+import { askConfirmation } from '@/composables/commons/confirmation.ts'
 import { ceilingMountsFor, draftRef, previewSensors } from '@/utils/digital-twin/sensorDraft.ts'
 import type { SensorRow } from '@/utils/digital-twin/sensorDraft.ts'
 import {
@@ -18,6 +20,7 @@ export type SensorEditor = ReturnType<typeof createSensorEditor>
 const SensorEditorKey: InjectionKey<SensorEditor> = Symbol('sensor-editor')
 
 function createSensorEditor(building: Ref<Building | null>, visibleRooms: Ref<Room[]>) {
+  const { t } = useI18n()
   const { canEdit } = useUserPermissions()
   const buildingId = computed(() => building.value?.id)
   const draft = useSensorDraft(buildingId)
@@ -143,15 +146,26 @@ function createSensorEditor(building: Ref<Building | null>, visibleRooms: Ref<Ro
     cancelPlacing()
   })
 
+  /** Drops the draft once the user agrees to lose it; false when they keep it. */
+  const discard = async (): Promise<boolean> => {
+    const isSure =
+      !draft.hasChanges.value ||
+      (await askConfirmation({
+        title: t('model.sensors.discardConfirm'),
+        action: t('model.sensors.discard'),
+      }))
+    if (isSure) draft.discard()
+    return isSure
+  }
+
   /** Leaving edit mode drops the draft, so it only happens once the user agrees to lose it. */
-  const setEditing = (on: boolean, confirmDiscard: () => boolean): void => {
-    if (!on && draft.hasChanges.value && !confirmDiscard()) return
-    if (!on) draft.discard()
-    isEditing.value = on
+  const setEditing = async (on: boolean): Promise<void> => {
+    if (on || (await discard())) isEditing.value = on
   }
 
   return {
     ...draft,
+    discard,
     add,
     move,
     rows,
