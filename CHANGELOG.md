@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.0](https://github.com/kubeet-labs/ambitwin-frontend/compare/v0.7.0...v0.8.0) (2027-01-02)
+
+
+### Features
+
+* see and remove the members of a domain ([#70](https://github.com/kubeet-labs/ambitwin-frontend/issues/70)) ([4d76fad](https://github.com/kubeet-labs/ambitwin-frontend/commit/4d76fad1d3f8bb8aafd3029590af5629dcd2a00b)), refs [#64](https://github.com/kubeet-labs/ambitwin-frontend/issues/64)
+* show the stored alerts in the bell, one row per breach ([#67](https://github.com/kubeet-labs/ambitwin-frontend/issues/67)) ([81c32a8](https://github.com/kubeet-labs/ambitwin-frontend/commit/81c32a8a582e9500062d741a1029f06188743ae7)), refs [#65](https://github.com/kubeet-labs/ambitwin-frontend/issues/65)
+
 ## [0.7.0](https://github.com/kubeet-labs/ambitwin-frontend/compare/v0.6.1...v0.7.0) (2027-01-01)
 
 
