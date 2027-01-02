@@ -14,13 +14,11 @@ export const question = shallowRef<(Question & { answer: (isYes: boolean) => voi
 /** Asks in the app's own window. Closing it, or asking something else meanwhile, means no. */
 export function askConfirmation(asked: Question): Promise<boolean> {
   question.value?.answer(false)
-  const asker = document.activeElement
   return new Promise((resolve) => {
     question.value = {
       ...asked,
       answer: (isYes) => {
         question.value = null
-        if (asker instanceof HTMLElement) asker.focus()
         resolve(isYes)
       },
     }

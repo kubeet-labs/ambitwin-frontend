@@ -8,7 +8,12 @@ import ManagedDomainItem from '@/components/administration/domains/ManagedDomain
 
 defineProps<{ groups: UnifiedDomainGroup[]; loading: boolean; selected: string | null }>()
 
-defineEmits<{ select: [domain: string]; upload: [domain: string]; create: [] }>()
+defineEmits<{
+  select: [domain: string]
+  upload: [domain: string]
+  members: [domain: string]
+  create: []
+}>()
 
 const { t } = useI18n()
 </script>
@@ -43,6 +48,7 @@ const { t } = useI18n()
           :selected="selected"
           @select="$emit('select', $event)"
           @upload="$emit('upload', $event)"
+          @members="$emit('members', $event)"
         />
       </template>
     </div>

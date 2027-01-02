@@ -35,6 +35,9 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/gateway/me', (route) => json(route, { sub: 'u1', accountName: 'Tester' }))
   await page.route('**/tenancy/domains', (route) => json(route, []))
   await page.route('**/tenancy/domains/*/subdomains', (route) => json(route, []))
+  await page.route('**/gateway/domains/*/members?*', (route) =>
+    json(route, { members: [], hasMore: false }),
+  )
   await page.route('**/tenancy/me/memberships', (route) =>
     json(route, [
       { domain: 'eng', role: 'business_admin' },

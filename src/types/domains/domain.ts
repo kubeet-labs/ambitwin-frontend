@@ -15,15 +15,32 @@ export interface DomainMembership {
   externalId?: string
 }
 
+// One page of GET /gateway/domains/{domain}/members, pinned by contracts/domain-members.json.
+export interface DomainMembersPage {
+  members: DomainMember[]
+  hasMore: boolean
+}
+
+export interface DomainMember {
+  accountId: string
+  /** Empty, like the email, when the account was deleted. */
+  name: string
+  email: string
+  role: string
+  joinedAt: string
+}
+
 export interface SubdomainItem {
   name: string
   displayName: string
+  hasMembersAccess: boolean
 }
 
 export interface UnifiedDomainGroup {
   name: string
   role: string
   canUpload: boolean
+  hasMembersAccess: boolean
   subdomains: SubdomainItem[]
 }
 

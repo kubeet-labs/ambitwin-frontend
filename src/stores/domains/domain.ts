@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { makeRequest } from '@/composables/commons/useApi.ts'
 import { useAuthStore } from '../authentication/authentication'
-import type { DomainMembership, Domain } from '@/types/domains/domain'
+import type { DomainMembersPage, DomainMembership, Domain } from '@/types/domains/domain'
 import type { DomainRow, DomainToAddWithVisibilityPayload } from '@/types/domains/domain'
 import {
   createDomainRequest,
@@ -9,6 +9,22 @@ import {
   memberCountsOf,
   toMemberships,
 } from '@/utils/domains/domains.ts'
+
+async function deleteMembership(domainName: string, accountId: string) {
+  const response = await makeRequest(
+    `/tenancy/domains/${encodeURIComponent(domainName)}/members/${encodeURIComponent(accountId)}`,
+    'DELETE',
+  )
+  if (response.ok) return
+
+  const error: Error & { code?: string } = new Error(
+    `Failed to remove a member from ${domainName}: ${response.status}`,
+  )
+  // 409 = tenancy blocked removing the domain's last admin.
+  if (response.status === 409) error.code = 'LAST_ADMIN'
+  if (response.status === 403) error.code = 'FORBIDDEN'
+  throw error
+}
 
 export const useDomainsStore = defineStore('domains', {
   state: () => ({
@@ -173,17 +189,21 @@ export const useDomainsStore = defineStore('domains', {
       const accountId = this._authStore.accountId
       if (!accountId) throw new Error('Missing account id in auth store')
 
-      const response = await makeRequest(
-        `/tenancy/domains/${encodeURIComponent(domainName)}/members/${accountId}`,
-        'DELETE',
-      )
+      await deleteMembership(domainName, accountId)
+    },
 
-      if (!response.ok) {
-        const error = new Error(`Failed to unsubscribe from ${domainName}`)
-        // 409 = tenancy blocked removing the domain's last admin.
-        if (response.status === 409) (error as Error & { code?: string }).code = 'LAST_ADMIN'
-        throw error
-      }
+    async removeMember(domainName: string, accountId: string) {
+      await deleteMembership(domainName, accountId)
+      // The list of domains carries the member counts.
+      this.allDomains = null
+    },
+
+    async fetchMembers(domainName: string, offset: number): Promise<DomainMembersPage> {
+      const response = await makeRequest(
+        `/gateway/domains/${encodeURIComponent(domainName)}/members?offset=${offset}`,
+      )
+      if (!response.ok) throw new Error(`Failed to load the members: ${response.status}`)
+      return await response.json()
     },
 
     /** Makes a one-use code that lets its holder join `domainName` as `role`. */

@@ -9,7 +9,11 @@ import SubdomainItem from '@/components/administration/domains/SubdomainItem.vue
 
 const props = defineProps<{ group: UnifiedDomainGroup; selected: string | null }>()
 
-const emit = defineEmits<{ select: [domain: string]; upload: [domain: string] }>()
+const emit = defineEmits<{
+  select: [domain: string]
+  upload: [domain: string]
+  members: [domain: string]
+}>()
 
 const { t } = useI18n()
 const expanded = ref(false)
@@ -50,7 +54,15 @@ const selectDomain = () => {
           </span>
         </span>
       </button>
-      <RoleBadge :role="group.role" size="sm" class="hidden sm:inline-flex" />
+      <RoleBadge :role="group.role" size="sm" class="max-sm:hidden" />
+      <IconButton
+        v-if="group.hasMembersAccess"
+        icon="users"
+        class="xl:hidden"
+        variant="outlined"
+        :label="t('administration.members.open', { domain: group.name })"
+        @click="emit('members', group.name)"
+      />
       <IconButton
         v-if="group.canUpload"
         icon="upload-simple"
@@ -75,8 +87,10 @@ const selectDomain = () => {
         :parent="group.name"
         :selected="selected === sub.name"
         :can-upload="group.canUpload"
+        :has-members-access="sub.hasMembersAccess"
         @select="emit('select', sub.name)"
         @upload="emit('upload', sub.name)"
+        @members="emit('members', sub.name)"
       />
     </ul>
   </article>

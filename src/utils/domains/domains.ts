@@ -1,6 +1,6 @@
 import type { Domain, DomainMembership } from '@/types/domains/domain.ts'
 import type { UnifiedDomainGroup } from '@/types/domains/domain.ts'
-import { canManageDomain } from '@/utils/domains/roles.ts'
+import { canManageDomain, canManageMembers } from '@/utils/domains/roles.ts'
 
 export interface MembershipWire {
   domain: string
@@ -45,6 +45,10 @@ export function managedDomainGroups(
   subdomainsByDomain: Record<string, string[]>,
 ): UnifiedDomainGroup[] {
   const managed = memberships.filter((m) => canManageDomain(m.role))
+  // A role in the parent gives none in the subdomain.
+  const withMembersAccess = new Set(
+    memberships.filter((m) => canManageMembers(m.role)).map((m) => m.domainName),
+  )
   const names = managed.map((m) => m.domainName.toLowerCase())
   const isNested = (name: string) =>
     names.some((other) => other !== name.toLowerCase() && name.toLowerCase().endsWith(`.${other}`))
@@ -55,9 +59,11 @@ export function managedDomainGroups(
       name: m.domainName,
       role: m.role,
       canUpload: true,
+      hasMembersAccess: withMembersAccess.has(m.domainName),
       subdomains: (subdomainsByDomain[m.domainName] ?? []).map((name) => ({
         name,
         displayName: name.replace(`.${m.domainName}`, ''),
+        hasMembersAccess: withMembersAccess.has(name),
       })),
     }))
     .sort((a, b) => a.name.localeCompare(b.name))

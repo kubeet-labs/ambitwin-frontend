@@ -17,14 +17,16 @@ watch(
 </script>
 
 <template>
+  <!-- Mounted per question: a dialog already open would otherwise cover it. -->
   <BaseModal
-    :open="!!question"
+    v-if="question"
+    open
     size="sm"
-    :icon="question?.icon"
-    :title="question?.title ?? ''"
+    :icon="question.icon"
+    :title="question.title"
     @close="question?.answer(false)"
   >
-    <p v-if="question?.text" class="text-body-md text-on-surface-variant">{{ question.text }}</p>
+    <p v-if="question.text" class="text-body-md text-on-surface-variant">{{ question.text }}</p>
     <template #footer>
       <BaseButton variant="ghost" @click="question?.answer(false)">
         {{ t('commons.cancel') }}
