@@ -226,7 +226,6 @@ const messages = {
           humidity: 'Humidity',
           connectedDevices: 'Connected devices',
           estimatedPeople: 'Estimated people',
-          estimatedOccupancy: 'Estimated occupancy',
         },
         rooms: {
           status: {
@@ -814,7 +813,6 @@ const messages = {
           humidity: 'Umidità',
           connectedDevices: 'Dispositivi connessi',
           estimatedPeople: 'Persone stimate',
-          estimatedOccupancy: 'Occupazione stimata',
         },
         rooms: {
           status: {
