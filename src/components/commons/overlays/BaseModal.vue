@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, toRef, useId, watch } from 'vue'
+import { nextTick, onUnmounted, ref, toRef, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseIcon from '@/components/commons/base/BaseIcon.vue'
 import IconButton from '@/components/commons/base/IconButton.vue'
@@ -27,10 +27,18 @@ const onKeyDown = (event: KeyboardEvent) => {
   if (event.key === 'Escape') emit('close')
 }
 
+let opener: Element | null = null
+const giveFocusBack = () => {
+  if (opener instanceof HTMLElement) opener.focus()
+  opener = null
+}
+onUnmounted(giveFocusBack)
+
 watch(
   toRef(props, 'open'),
   async (isOpen) => {
-    if (!isOpen) return
+    if (!isOpen) return giveFocusBack()
+    opener = document.activeElement
     await nextTick()
     panel.value?.focus()
   },

@@ -77,13 +77,36 @@ describe('the domains the administration panel manages', () => {
 
   it('lists only managed, top-level domains, sorted, with their subdomains', () => {
     expect(managedDomainGroups(memberships, { Kubeet: ['lab.Kubeet'] })).toEqual([
-      { name: 'alpha', role: 'business_admin', canUpload: true, subdomains: [] },
+      {
+        name: 'alpha',
+        role: 'business_admin',
+        canUpload: true,
+        hasMembersAccess: true,
+        subdomains: [],
+      },
       {
         name: 'Kubeet',
         role: 'admin',
         canUpload: true,
-        subdomains: [{ name: 'lab.Kubeet', displayName: 'lab' }],
+        hasMembersAccess: true,
+        subdomains: [{ name: 'lab.Kubeet', displayName: 'lab', hasMembersAccess: false }],
       },
+    ])
+  })
+
+  it('opens the members of a subdomain by the role held there, not in the parent', () => {
+    const [eng] = managedDomainGroups(
+      [
+        { domainName: 'eng', role: 'business_staff' },
+        { domainName: 'lab.eng', role: 'business_admin' },
+      ],
+      { eng: ['lab.eng', 'ops.eng'] },
+    )
+
+    expect(eng?.hasMembersAccess).toBe(false)
+    expect(eng?.subdomains.map((sub) => [sub.name, sub.hasMembersAccess])).toEqual([
+      ['lab.eng', true],
+      ['ops.eng', false],
     ])
   })
 })

@@ -1,0 +1,27 @@
+{
+  "description": "One page of a domain's members, as claims-gateway (Go) serves it to the frontend on GET /gateway/domains/{domain}/members.",
+  "rules": {
+    "order": "Oldest member first.",
+    "hasMore": "true when another page follows; ask for it with offset = the members already read.",
+    "goneAccount": "An account deleted in Keycloak keeps its place, with an empty name and email, so a manager can still remove it."
+  },
+  "page": {
+    "members": [
+      {
+        "accountId": "3f2c1d0e-4b5a-4c6d-8e7f-9a0b1c2d3e4f",
+        "name": "Ada Lovelace",
+        "email": "ada@acme.io",
+        "role": "business_admin",
+        "joinedAt": "2026-09-14T13:20:00.123456Z"
+      },
+      {
+        "accountId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "name": "",
+        "email": "",
+        "role": "standard_customer",
+        "joinedAt": "2026-10-02T08:05:00Z"
+      }
+    ],
+    "hasMore": true
+  }
+}

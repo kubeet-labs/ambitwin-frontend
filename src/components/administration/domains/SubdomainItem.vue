@@ -9,9 +9,10 @@ defineProps<{
   parent: string
   selected: boolean
   canUpload: boolean
+  hasMembersAccess: boolean
 }>()
 
-defineEmits<{ select: []; upload: [] }>()
+defineEmits<{ select: []; upload: []; members: [] }>()
 
 const { t } = useI18n()
 </script>
@@ -32,6 +33,14 @@ const { t } = useI18n()
         <span class="text-on-surface-variant">.{{ parent }}</span>
       </span>
     </button>
+    <IconButton
+      v-if="hasMembersAccess"
+      icon="users"
+      class="xl:hidden"
+      size="sm"
+      :label="t('administration.members.open', { domain: name })"
+      @click="$emit('members')"
+    />
     <IconButton
       v-if="canUpload"
       icon="upload-simple"

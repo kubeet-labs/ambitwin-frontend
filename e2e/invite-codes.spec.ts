@@ -19,6 +19,9 @@ async function selectDomain(page: Page, status = 201): Promise<string[]> {
     route.fulfill({ json: [{ domain: DOMAIN, role: 'business_admin' }] }),
   )
   await page.route('**/tenancy/domains/*/subdomains', (route) => route.fulfill({ json: [] }))
+  await page.route('**/gateway/domains/*/members?*', (route) =>
+    route.fulfill({ json: { members: [], hasMore: false } }),
+  )
   await page.route(`**/tenancy/domains/${DOMAIN}/invite-codes`, (route) => {
     const { role } = route.request().postDataJSON()
     made.push(role)
@@ -30,7 +33,7 @@ async function selectDomain(page: Page, status = 201): Promise<string[]> {
       : route.fulfill({ status, body: 'refused' })
   })
   await page.goto('/admin-panel')
-  await page.getByRole('button', { name: DOMAIN }).click()
+  await page.getByRole('button', { name: /^eng\.example/ }).click()
   return made
 }
 

@@ -19,3 +19,7 @@ export const getRoleMeta = (role: string): RoleMeta =>
 export const MANAGEMENT_ROLES = ['admin', 'business_admin', 'business_staff']
 
 export const canManageDomain = (role: string) => MANAGEMENT_ROLES.includes(role.toLowerCase())
+
+// The backend's ManageDomain policy: staff run the buildings, not the people.
+export const canManageMembers = (role: string) =>
+  ['admin', 'business_admin'].includes(role.toLowerCase())
