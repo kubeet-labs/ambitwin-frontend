@@ -400,6 +400,7 @@ const messages = {
         live: 'Live',
         offline: 'Offline',
         empty: 'No new notifications',
+        ongoing: 'Since {since} · last alert {last}',
       },
     },
     model: {
@@ -989,6 +990,7 @@ const messages = {
         live: 'Live',
         offline: 'Offline',
         empty: 'Nessuna nuova notifica',
+        ongoing: 'Inizio {since} · ultimo avviso {last}',
       },
     },
     model: {

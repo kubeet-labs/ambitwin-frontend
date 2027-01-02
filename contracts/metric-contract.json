@@ -16,7 +16,9 @@
             {
               "name": "target",
               "type": "Finite",
-              "required": true
+              "required": true,
+              "min": 10.0,
+              "max": 30.0
             }
           ]
         },
@@ -27,7 +29,9 @@
             {
               "name": "step",
               "type": "Finite",
-              "required": false
+              "required": false,
+              "min": 0.1,
+              "max": 5.0
             }
           ]
         },
@@ -38,7 +42,9 @@
             {
               "name": "step",
               "type": "Finite",
-              "required": false
+              "required": false,
+              "min": 0.1,
+              "max": 5.0
             }
           ]
         }
@@ -113,16 +119,6 @@
       "label": "Estimated People Count",
       "interface": "IRatioDeviceCount",
       "unit": "people",
-      "source": "telemetry",
-      "actions": [],
-      "limit": {}
-    },
-    {
-      "kind": "estimated_occupancy",
-      "aggregation": "sum",
-      "label": "Estimated Occupancy",
-      "interface": "IEstimatedOccupancy",
-      "unit": "devices",
       "source": "telemetry",
       "actions": [],
       "limit": {}

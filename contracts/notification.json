@@ -6,7 +6,9 @@
     "domainName": "Required and non-empty: only that domain's room receives the message. There is no broadcast: an alert notification cannot scope is dropped, never sent to every tenant.",
     "metric": "Set on a breach: the alertable metric, the same key as a preference's notificationType. The bell shows the breach only if the account switched that metric on for this domain; push was already filtered the same way server-side. A message without one always shows.",
     "icon": "Optional. The service worker shows an icon only when one is sent.",
-    "timestamp": "ISO-8601 in UTC with milliseconds, not epoch milliseconds."
+    "timestamp": "ISO-8601 in UTC with milliseconds, not epoch milliseconds.",
+    "breachId": "Set on a breach: the same on every message of one breach, while id differs. The bell keeps one row per breachId. Absent when the breach could not be stored.",
+    "since": "Set with breachId: when the breach began. timestamp is when this message was sent."
   },
   "cases": [
     {
@@ -18,7 +20,23 @@
         "message": "Innovation Hub : Lab 2 Temperature is 31.4 °C (above maximum)",
         "timestamp": "2025-09-07T13:20:00.000Z",
         "domainName": "eng",
-        "metric": "temperature"
+        "metric": "temperature",
+        "breachId": "1757251200000-0",
+        "since": "2025-09-07T13:20:00.000Z"
+      }
+    },
+    {
+      "name": "the same breach five minutes later",
+      "body": {
+        "id": "1757251500000-4",
+        "type": "danger",
+        "title": "Temperature Alert - Innovation Hub",
+        "message": "Innovation Hub : Lab 2 Temperature is 31.9 °C (above maximum)",
+        "timestamp": "2025-09-07T13:25:00.000Z",
+        "domainName": "eng",
+        "metric": "temperature",
+        "breachId": "1757251200000-0",
+        "since": "2025-09-07T13:20:00.000Z"
       }
     },
     {

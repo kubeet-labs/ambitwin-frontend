@@ -1,0 +1,27 @@
+{
+  "description": "GET /notification/alerts, the alerts the bell shows after a reload. notification serves it, the frontend reads it.",
+  "rules": {
+    "alerts": "One per breach, newest message first, at most 100, kept 30 days. Each is the last message of its breach, in the shape of notification.json. Only domains the account belongs to, and only metrics it switched on there.",
+    "seenUntil": "When the account last called POST /notification/alerts/seen; null when it never did. A breach is unread when its since is later, so one that goes on does not turn unread again."
+  },
+  "response": {
+    "alerts": [
+      {
+        "id": "1757251500000-4",
+        "type": "danger",
+        "title": "Temperature Alert - Innovation Hub",
+        "message": "Innovation Hub : Lab 2 Temperature is 31.9 °C (above maximum)",
+        "timestamp": "2025-09-07T13:25:00.000Z",
+        "domainName": "eng",
+        "metric": "temperature",
+        "breachId": "1757251200000-0",
+        "since": "2025-09-07T13:20:00.000Z"
+      }
+    ],
+    "seenUntil": "2025-09-07T13:22:00.000Z"
+  },
+  "neverSeen": {
+    "alerts": [],
+    "seenUntil": null
+  }
+}
